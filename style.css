@@ -20,3 +20,7 @@
 .team-name{font-size:clamp(16px,1.65vw,28px);font-weight:600;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-wrap:balance}
 .team{gap:4px;padding-block:8px}
 @media(max-width:700px){#qtext,.stage.long-question #qtext{width:96%;max-width:24ch;font-size:clamp(28px,6.8vw,48px)}#answer-block{width:96%;max-width:26ch;font-size:clamp(30px,7vw,50px)}.team-name{font-size:clamp(12px,2.7vw,17px)}}
+
+/* Wrap team names at spaces, keeping each word intact. */
+.team-name{font-size:clamp(14px,1.35vw,23px);width:100%;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;text-wrap:balance;line-height:1.16;text-align:center}
+@media(max-width:700px){.team-name{font-size:clamp(10px,2.1vw,14px)}}
