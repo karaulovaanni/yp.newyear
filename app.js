@@ -25,14 +25,14 @@ function selectTeam(i){$('responding').value=i;current.respondent=i;$('respondin
 function showPicker(){$('team-options').replaceChildren();state.teams.forEach((t,i)=>{const b=el('button',i===current.respondent?'selected':'');b.type='button';b.setAttribute('aria-label',t.name);b.append(el('strong','option-name',t.name),el('span','option-bank',`${t.score} очков`));b.onclick=()=>{selectTeam(i);closePicker();};$('team-options').append(b);});$('team-options').hidden=false;$('team-picker').setAttribute('aria-expanded','true');}
 $('team-picker').onclick=()=>{if(!$('team-options').hidden)closePicker();else showPicker();};
 document.addEventListener('click',e=>{if(!e.target.closest('.respondent'))closePicker();});
-function questionUI(){const c=current;if(!c)return;if(tick)stopTimer();$('qmeta').textContent=`${c.title} · ${c.q.value} баллов`;$('qtext').textContent=c.q.question;$('answer').textContent=c.q.answer;$('stage').classList.toggle('long-question',c.q.question.length>210);$('stage').classList.toggle('long-answer',c.q.answer.length>180);$('stage').classList.toggle('revealed',c.revealed);$('answer-block').hidden=!c.revealed;$('reveal').hidden=c.revealed;$('responding').value=c.respondent;remaining=c.remaining;timerLabel();setTimerIcon(false);closePicker();$('responding-name').textContent=state.teams[c.respondent].name;if(!$('question').open)$('question').showModal();}
+function questionUI(){const c=current;if(!c)return;if(tick)stopTimer();$('qmeta').textContent=`${c.title} · ${c.q.value} баллов`;$('qtext').textContent=c.q.question;$('answer').textContent=c.q.answer;$('stage').classList.toggle('long-question',c.q.question.length>210);$('stage').classList.toggle('long-answer',c.q.answer.length>180);$('stage').classList.toggle('revealed',c.revealed);$('answer-block').hidden=!c.revealed;$('reveal').hidden=c.revealed;$('responding').value=c.respondent;remaining=c.remaining;timerLabel();setTimerIcon(false);closePicker();$('responding-name').textContent=state.teams[c.respondent].name;if(!$('question').open)$('question').showModal();requestAnimationFrame(fitStageText);}
 function openQuestion(q,title,tie=false){if(current)return;current={q,title,tie,owner:state.turn,respondent:state.turn,revealed:false,remaining:discussionSeconds(q.value)};message('');questionUI();save();}
 function closeQuestion(){stopTimer();$('question').close();current=null;save();}
 function finish(){const c=current;stopTimer();if(!c.tie){if(!state.used.includes(c.q.id))state.used.push(c.q.id);state.turn=(c.owner+1)%state.teams.length;}closeQuestion();render();if(state.used.length===35)showResults();}
 function leaveQuestion(){if(!current)return;closeQuestion();render();}
 $('qclose').onclick=leaveQuestion;$('question').addEventListener('cancel',e=>{e.preventDefault();if(!$('team-options').hidden){closePicker();return;}leaveQuestion();});
 $('reveal').onclick=()=>{if(!current)return;stopTimer();snapshot();current.revealed=true;questionUI();save();message('');};
-function judge(correct){if(!current)return;stopTimer();snapshot();const t=respondent();if(correct){t.score+=current.q.value;notice(`${t.name}: +${current.q.value}`);}else notice(`${t.name}: неверный ответ, без начисления`);finish();}
+function judge(correct){if(!current)return;stopTimer();snapshot();const t=respondent();if(correct){t.score+=current.q.value;notice(`${t.name}: +${current.q.value}`);}else{t.score-=current.q.value;notice(`${t.name}: −${current.q.value}`);}finish();}
 $('correct').onclick=()=>judge(true);$('wrong').onclick=()=>judge(false);$('skip').onclick=()=>{snapshot();finish();};
 $('undo').onclick=()=>{if(!state.history.length)return;stopTimer();const history=state.history,prev=JSON.parse(history.pop());state={...prev,history};current=state.active||null;save();render();if(current){questionUI();message('Последнее действие отменено.');}else notice('Последнее действие отменено.');};
 $('settings').onclick=()=>{$('teamfields').replaceChildren();state.teams.forEach((t,i)=>{const row=el('div','config-row');for(const [field,type]of [['name','text'],['score','number']]){const n=el('input');n.name=`${field}-${i}`;n.type=type;n.value=t[field];n.required=true;if(type==='number')n.step=1;if(field==='name')n.maxLength=35;n.setAttribute('aria-label',`${field==='name'?'Название':'Счёт'} команды ${i+1}`);row.append(n);}$('teamfields').append(row);});$('config').showModal();};
@@ -42,3 +42,14 @@ function showResults(){$('ranking').replaceChildren();const sorted=[...state.tea
 $('results').onclick=showResults;$('tie').onclick=()=>openQuestion({...TIE,id:'tie'},'Дополнительный вопрос',true);
 $('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{notice('Полноэкранный режим недоступен. Попробуйте F11.');}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());render();if(current){questionUI();message('Продолжаем сохранённый вопрос. Таймер на паузе.');}
+
+function fitStageText(){
+ if(!current||!$('question').open)return;
+ const stage=$('stage'),text=current.revealed?$('answer'):$('qtext');
+ text.style.removeProperty('font-size');
+ let size=parseFloat(getComputedStyle(text).fontSize);
+ const fits=()=>{const area=stage.getBoundingClientRect();return [...stage.children].filter(e=>getComputedStyle(e).display!=='none').every(e=>{const r=e.getBoundingClientRect();return r.top>=area.top-1&&r.bottom<=area.bottom+1&&r.left>=area.left-1&&r.right<=area.right+1&&e.scrollHeight<=e.clientHeight+1;});};
+ while(size>18&&!fits()){size-=2;text.style.fontSize=size+'px';}
+}
+window.addEventListener('resize',()=>{if(current)requestAnimationFrame(fitStageText);});
+if(document.fonts)document.fonts.ready.then(()=>{if(current)requestAnimationFrame(fitStageText);});
