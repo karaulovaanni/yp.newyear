@@ -3,7 +3,7 @@
 
 .question-balance{font-size:13px;margin-left:12px;color:var(--green)}.question-balance strong{font-weight:700}.question-balance small{display:block;font-size:10px;opacity:.65;margin-top:3px}
 
-/* Large projection cards: text uses the available width and scales down only to fit. */
+/* Projection typography: centered multiline blocks with generous text size. */
 #question{width:98vw;max-width:98vw;height:96dvh;max-height:96dvh;padding:clamp(12px,1.3vw,24px)}
 .stage{padding:0;gap:clamp(6px,1vh,12px)}
 #qtext,.stage.long-question #qtext{width:100%;max-width:none;font-size:clamp(36px,min(5.5vw,8vh),110px);line-height:1.12;text-wrap:pretty}
@@ -12,3 +12,11 @@
 .stage.revealed #qtext{display:none}
 .stage-star{font-size:20px}
 @media(max-width:700px){#question{padding:12px}.stage{padding:0}#qtext,.stage.long-question #qtext{font-size:clamp(30px,6.5vw,48px)}#answer,.long-answer #answer{font-size:clamp(32px,7vw,52px)}}
+
+#qtext,.stage.long-question #qtext{width:88%;max-width:26ch;margin-inline:auto;font-size:clamp(40px,min(5.4vw,8vh),108px);line-height:1.16;text-wrap:balance}
+#answer-block{width:88%;max-width:28ch;margin-inline:auto;font-size:clamp(42px,min(5.8vw,8.5vh),116px)}
+#answer,.long-answer #answer{width:100%;font-size:inherit;line-height:1.16;text-wrap:balance}
+.stage-star,.answer-flourish{display:none}
+.team-name{font-size:clamp(16px,1.65vw,28px);font-weight:600;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-wrap:balance}
+.team{gap:4px;padding-block:8px}
+@media(max-width:700px){#qtext,.stage.long-question #qtext{width:96%;max-width:24ch;font-size:clamp(28px,6.8vw,48px)}#answer-block{width:96%;max-width:26ch;font-size:clamp(30px,7vw,50px)}.team-name{font-size:clamp(12px,2.7vw,17px)}}

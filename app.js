@@ -45,7 +45,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.c
 
 function fitStageText(){
  if(!current||!$('question').open)return;
- const stage=$('stage'),text=current.revealed?$('answer'):$('qtext');
+ const stage=$('stage'),text=current.revealed?$('answer-block'):$('qtext');
  text.style.removeProperty('font-size');
  let size=parseFloat(getComputedStyle(text).fontSize);
  const fits=()=>{const area=stage.getBoundingClientRect();return [...stage.children].filter(e=>getComputedStyle(e).display!=='none').every(e=>{const r=e.getBoundingClientRect();return r.top>=area.top-1&&r.bottom<=area.bottom+1&&r.left>=area.left-1&&r.right<=area.right+1&&e.scrollHeight<=e.clientHeight+1;});};
