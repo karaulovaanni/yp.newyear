@@ -1,0 +1,73 @@
+/* Cinematic scene layer: original village backdrop and full-length illustrated characters. */
+:root{--accent:#f9d28b}
+body.game-fullscreen header{display:none}
+body.game-fullscreen main.screen{min-height:100svh;padding-top:36px}
+.exit-fullscreen{position:fixed;top:max(9px,env(safe-area-inset-top));right:12px;z-index:20;background:#071727bf;border:1px solid #c9d7e88c;border-radius:20px;padding:7px 12px;color:#e8edf5;font-size:.75rem;min-height:32px;backdrop-filter:blur(8px)}
+.exit-fullscreen[hidden]{display:none}
+.screen-intro{isolation:isolate}
+.cinema-opening{position:relative;display:grid;grid-template-columns: minmax(0,1.05fr) minmax(0,1fr);align-items:end;gap:clamp(16px,4vw,70px);min-height:clamp(480px,calc(100svh - 125px),820px);max-width:1320px;padding-top:clamp(100px,16vh,160px)}
+.cinema-title{position:absolute;inset:0 0 auto;z-index:-1;display:flex;flex-direction:column;align-items:center;text-align:center;text-transform:uppercase;line-height:.96;color:#f9da9b;letter-spacing:.07em;text-shadow:0 3px 4px #0e1e32,0 6px 45px #061426;pointer-events:none}
+.cinema-title span{font:600 clamp(1.05rem,2.4vw,2.2rem)/1.2 Georgia,serif;letter-spacing:.34em}
+.cinema-title strong{font:700 clamp(3.1rem,9vw,8.5rem)/1.05 Georgia,serif;letter-spacing:-.03em}
+.cinema-hero{position:relative;min-width:0;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;filter:drop-shadow(0 10px 24px #0007)}
+.full-hero{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.opening-full{height:clamp(350px,calc(100svh - 200px),690px);width:100%;max-width:570px;animation:hero-arrive .7s ease-out both}
+@keyframes hero-arrive{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}
+.cinema-dialog{align-self:center;overflow:visible;background:linear-gradient(145deg,#172e47f5,#081a2ff5);border:1px solid #e8c486a0;border-radius:24px;position:relative;max-width:630px;box-shadow:0 20px 55px #0009}
+.cinema-dialog:before{content:'';position:absolute;left:-12px;top:44%;width:21px;height:21px;transform:rotate(45deg);background:#172d45;border-left:1px solid #e8c486a0;border-bottom:1px solid #e8c486a0}
+.cinema-dialog .dialog-body{position:relative;padding:clamp(22px,3vw,40px)}
+.cinema-dialog .speaker{font-size:clamp(1rem,1.5vw,1.3rem)}
+.cinema-dialog h1{font-size:clamp(1.9rem,3.8vw,3.5rem)}
+.cinema-dialog p{font-size:clamp(1.12rem,1.7vw,1.48rem);line-height:1.55}
+.opening-actions{flex-wrap:wrap;justify-content:flex-end}
+.cinema-dialog .narrate{margin-right:auto;min-width:105px}
+.hero-choices{max-width:1150px;gap:clamp(12px,3vw,40px);grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.hero-choice{display:flex;flex-direction:column;position:relative;min-width:0;background:linear-gradient(165deg,#213b50e3,#0b2035ed)}
+.hero-choice.frost{background:linear-gradient(165deg,#4a3339dc,#142237f7)}
+.hero-choice .full-choice{display:flex;justify-content:center;height:clamp(260px,43vh,500px);min-height:0;padding:12px 10px 0;background:radial-gradient(ellipse at 50% 64%,#f0ca6c32,transparent 65%);overflow:hidden}
+.hero-choice.snow .full-choice{background:radial-gradient(ellipse at 50% 64%,#a7eaff36,transparent 65%)}
+.hero-choice .full-choice img{width:100%;max-width:350px;height:100%;filter:drop-shadow(0 8px 18px #0007)}
+.hero-choice .choice-copy{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+.hero-choice .choice-copy h2{font-size:clamp(1.4rem,2.6vw,2.25rem)}
+.hero-choice .choice-actions{margin-top:auto;padding-top:14px}
+.hero-choice .choice-actions button{width:100%}
+.map-screen{max-width:1120px}
+.map-head{gap:12px;margin-bottom:12px;align-items:center}
+.map-head h1{font-size:clamp(1.8rem,3.5vw,3rem)}
+.map-layout{display:flex;flex-direction:column;gap:12px;align-items:center}
+.giant-map{width:min(100%,max(620px,calc(100svh - 180px)));max-width:1000px;height:auto;max-height:none;aspect-ratio:1;border-radius:20px;overflow:hidden}
+.map-legend{width:min(100%,max(620px,calc(100svh - 180px)));max-width:1000px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.map-legend h2{font-size:1.05rem;margin:0}
+.route-stops{display:none}
+.map-final{margin:0}
+.journey-pin{width:39px;height:39px;overflow:visible;z-index:2;display:grid;place-items:center}
+.journey-pin.active{z-index:4}
+.journey-pin:hover:not(:disabled){z-index:5;transform:translate(-50%,-50%) scale(1.04)}
+.pin-number{line-height:1;font-size:1.07rem}
+.pin-label{position:absolute;top:50%;transform:translateY(-50%);white-space:normal;width:max-content;max-width:136px;padding:5px 8px;border:1px solid #efcc86aa;border-radius:7px;background:#0b2239eb;box-shadow:0 3px 9px #0009;color:#fff4d8;font:700 clamp(.72rem,1.25vw,.94rem)/1.15 system-ui,sans-serif;text-align:center;pointer-events:auto}
+.label-right .pin-label{left:calc(100% + 5px)}
+.label-left .pin-label{right:calc(100% + 5px)}
+.journey-pin.active .pin-label{background:#ffdf9a;color:#14243a;border-color:#fff0c1}
+.journey-pin.done .pin-label{border-color:#9ce0b8;color:#c9ffe1}
+.journey-pin.locked:disabled .pin-label{background:#0b2239f2;color:#dbebf7;border-color:#c2d0db75}
+.location{max-width:1440px}
+main.screen-location-intro,main.screen-task,main.screen-activation,main.screen-reward{justify-content:flex-start}
+.location-top{margin:0 0 clamp(12px,2.3vh,22px);align-items:center}
+.location-top h1{font-size:clamp(1.9rem,3.6vw,3.45rem);line-height:1.15}
+.location-kicker{display:none}
+.companion{flex-shrink:0;background:#0b1c2fea;border-color:#e4c58377;gap:10px}
+.companion .journey-crystals{display:flex}
+.companion .crystal{width:15px;height:23px}
+.location-layout{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);align-items:stretch;gap:clamp(15px,2.6vw,33px)}
+.location-visual{display:flex;flex-direction:column;justify-content:center;min-height:350px;background:radial-gradient(ellipse at center,#15344f99,#091a2cb0 75%);box-shadow:0 12px 32px #0007,inset 0 0 45px #07172677;padding:20px}
+.location-visual .object-visual{height:clamp(235px,39vh,460px)}
+.location-panel{align-self:center;max-width:100%;padding:clamp(17px,2.7vw,36px)}
+.location-panel .single-task{font-size:1.05rem}
+.location-panel .mission-dialog p{font-size:clamp(1rem,1.45vw,1.2rem);line-height:1.55}
+.flying-crystal{position:fixed;z-index:500;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 12px #fff3a1) drop-shadow(0 0 30px #f4c864)}
+.flying-crystal .crystal{width:55px;height:80px}
+.crystal-arrived{animation:arrival-glow .45s ease-out both}
+@keyframes arrival-glow{50%{box-shadow:0 0 0 10px #ffe2a34d,0 0 45px #ffcd67;transform:scale(1.1)}}
+@media(max-width:900px){.cinema-opening{min-height:clamp(430px,calc(100svh - 145px),750px);gap:18px}.opening-full{height:clamp(320px,55vh,580px)}.companion .journey-crystals{display:flex}.companion .crystal{width:12px;height:18px}.pin-label{max-width:115px}.location-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+@media(max-width:640px){.cinema-opening{display:flex;flex-direction:column;gap:4px;align-items:stretch;padding-top:80px;min-height:0}.cinema-title strong{font-size:clamp(2.6rem,11vw,4.2rem)}.cinema-title span{font-size:1.05rem}.cinema-hero{height:clamp(250px,40vh,380px)}.opening-full{height:100%}.cinema-dialog{width:100%;border-radius:18px;align-self:stretch}.cinema-dialog:before{top:-10px;left:48%;border:none;border-top:1px solid #e8c486a0;border-left:1px solid #e8c486a0}.cinema-dialog .dialog-body{padding:17px}.cinema-dialog h1{font-size:1.75rem}.cinema-dialog p{font-size:1.04rem}.opening-actions{margin-top:15px;gap:7px}.opening-actions button{min-width:0!important;padding:10px 12px;font-size:.85rem}.hero-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.hero-choice{border-radius:14px}.hero-choice .full-choice{height:clamp(180px,30vh,300px);padding:4px}.hero-choice .choice-copy{padding:10px}.hero-choice .choice-copy h2{font-size:1.25rem}.hero-choice .choice-copy h3{font-size:.87rem}.hero-choice .choice-copy p{font-size:.8rem}.hero-choice .choice-actions button{font-size:.8rem;padding:8px}.hero-choice .crystal{width:13px;height:19px}.hero-choice .journey-crystals{gap:3px}.map-head{align-items:flex-start}.map-head h1{font-size:1.55rem}.map-head p{font-size:.85rem}.giant-map{width:100%;border-radius:14px}.map-legend{width:100%;padding:9px;flex-direction:column;align-items:stretch}.map-legend h2{text-align:center}.map-final button{width:100%}.journey-pin{width:29px;height:29px}.pin-number{font-size:.83rem}.pin-label{max-width:83px;font-size:.64rem;padding:4px 5px}.label-right .pin-label{left:calc(100% + 3px)}.label-left .pin-label{right:calc(100% + 3px)}.location-top{flex-wrap:wrap;gap:8px}.location-top h1{font-size:1.8rem}.location-layout{grid-template-columns:1fr;gap:12px}.location-visual{min-height:0;padding:12px}.location-visual .object-visual{height:clamp(175px,25vh,250px);min-height:175px}.location-panel{width:100%;border-radius:17px}.companion{max-width:100%;padding:5px 8px}.companion .journey-crystals{gap:3px}.companion .crystal{width:11px;height:17px}.companion small{font-size:.7rem}.exit-fullscreen{font-size:.68rem;right:7px}}
+@media(prefers-reduced-motion:reduce){.opening-full,.crystal-arrived{animation:none}}

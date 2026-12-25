@@ -1,0 +1,252 @@
+/* Final cinematic polish: one visible world, one set of objects, no duplicate models. */
+body.immersive-stage .world-stage{z-index:1}
+.scene-plane{position:fixed;pointer-events:none;z-index:0;left:50%;top:50%;width:max(100vw,177.7778vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);overflow:hidden}
+.plane-woods,.plane-bridge,.plane-mirrors,.plane-bakery,.plane-polar{width:max(100vw,100vh);height:max(100vw,100vh)}
+.world-stage .location-visual{background:none;box-shadow:none;border:0;pointer-events:none}
+.world-stage .location-visual .object-visual{min-height:34px;padding:0}
+.world-stage .location-visual .visual-caption{background:#071524b5;letter-spacing:.015em}
+.world-stage .stage-progress-lights{display:flex;gap:8px;align-items:center;justify-content:center}
+.stage-progress-lights i{width:13px;height:13px;background:#172b3f;border:1px solid #d3b979ab;border-radius:50%;box-shadow:0 2px 5px #000}
+.stage-progress-lights i.on{background:#ffe3a0;box-shadow:0 0 16px 4px #f8ca6199}
+.snowmode .stage-progress-lights i.on{background:#bdeeff;box-shadow:0 0 15px #99eaff}
+.world-stage .location-visual .visual-progress{display:none}
+.world-stage .location-panel{background:linear-gradient(145deg,#0b2139e8,#0b1929f2);border-color:#d7cba945;box-shadow:0 18px 50px #0007}
+.world-stage .next-mission{margin:14px 0 0;color:#ffe6aa;line-height:1.4;font-size:1.08rem}
+.world-stage .location-top .location-title{max-width:60%}
+.world-stage .surface-name{letter-spacing:.06em}
+.world-stage .surface-content .task .answer-caption{color:#c9dce8}
+.world-stage .coordinate-fractions{display:flex;flex-wrap:wrap;justify-content:center;gap:15px;align-items:center;width:100%}
+.coordinate-fractions .coordinate-answer{display:flex;align-items:center;gap:5px;padding:8px 10px;border-radius:10px;background:#0b2034b3;border:1px solid #8bc3de55}
+.coordinate-fractions .coordinate-label{font-size:1.12rem;font-weight:700}
+.world-stage .coordinate-fractions input{width:52px!important;min-width:0;font-size:1rem;text-align:center;padding:5px}
+.coordinate-fractions .answhole{width:44px!important}
+.coordinate-fractions .fracinputs{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}
+.coordinate-fractions .fracinputs input:first-child{border-bottom:2px solid #e6f2f9}
+.coordinate-fractions .fracinputs input:last-child{border-top:0}
+.world-stage .common-workbench{width:100%;display:flex;flex-direction:column;gap:10px}
+.common-den{display:flex;align-items:center;gap:12px;font-size:.95rem;color:#f5d699}
+.common-den input{width:82px}
+.common-equations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.common-equation{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;background:#101e2bb8;border:1px solid #c8ab7470;border-radius:11px}
+.common-equation .mulblock{margin-left:-8px;display:flex;align-items:flex-start;align-self:flex-start;padding-top:0;gap:2px}
+.common-equation .mulblock input{width:41px;padding:4px;text-align:center}
+.common-equation .fracinputs{width:62px}
+.common-equation .fracinputs input{width:100%;text-align:center}
+.common-equation .shared-den{border-top:1px solid #f8e6bf;text-align:center;display:block;min-width:40px;padding:4px}
+.common-equation .math.big{font-size:1.36rem}
+/* Full-page travel map, overlay controls; the map image itself fills the main view. */
+body.map-world main.screen-map{max-width:none;width:100%;padding:8px 12px 12px;min-height:calc(100svh - 68px);justify-content:flex-start}
+body.map-world.game-fullscreen main.screen-map{min-height:100svh;padding-top:36px}
+.map-world .map-screen{max-width:none;width:100%;position:relative}
+.map-world .map-head{margin:0 0 8px;padding:0 12px;min-height:0}
+.map-world .map-head h1{font-size:clamp(1.55rem,2.7vw,2.75rem)}
+.map-world .map-head p{font-size:.88rem;margin-top:3px}
+.map-world .map-layout{position:relative;width:100%;gap:0;display:block}
+.map-world .giant-map{width:100%;max-width:none;min-height:430px;height:calc(100svh - 193px);aspect-ratio:auto;border-radius:12px;border:0;box-shadow:none}
+.map-world.game-fullscreen .giant-map{height:calc(100svh - 145px)}
+.map-world .giant-map-art{background-size:100% 100%}
+.map-world .map-legend{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 25px);width:max-content;padding:6px 10px;border-radius:12px;background:#0a1d2ddd}
+.map-world .map-legend h2{display:none}
+.map-world .map-final{margin:0}
+.map-world .map-final button{font-size:.92rem;min-height:38px;padding:8px 12px}
+.map-world .pin-label{font-size:clamp(.72rem,1.25vw,1.05rem);max-width:160px}
+.map-world .journey-pin{width:43px;height:43px}
+.map-world .map-screen>.teacher-note{position:absolute;z-index:5;left:14px;top:76px;pointer-events:none;font-size:.72rem}
+/* Vault scene: story first, then lock controls on the adjacent wall. */
+@media(min-width:851px){
+ .screen-location-intro .stage-safe .location-layout{grid-template-rows:1fr}
+ .screen-location-intro .stage-safe .location-visual{grid-row:1;grid-column:1/6;align-self:center;justify-content:flex-end}
+ .screen-location-intro .stage-safe .location-panel{grid-row:1;grid-column:6/13;align-self:center;margin-bottom:0;background:#152331e7;max-width:700px}
+ .screen-location-intro .stage-safe .mission-dialog p{font-size:clamp(1.2rem,2vw,1.65rem)}
+ .stage-safe .location-layout,.stage-clock .location-layout,.stage-sleigh .location-layout{grid-template-rows:1fr}
+ .stage-safe .location-visual{grid-row:1;grid-column:1/6;align-self:center;justify-content:center;height:100%;padding-top:26vh}
+ .stage-safe .location-panel{grid-row:1;grid-column:7/13;align-self:center;margin-bottom:0}
+ .stage-clock .location-visual,.stage-sleigh .location-visual{grid-row:1;grid-column:8/13;align-self:end;justify-content:flex-end;height:100%;padding-bottom:12vh}
+ .stage-clock .location-panel,.stage-sleigh .location-panel{grid-row:1;grid-column:1/7;align-self:center;margin-bottom:5vh;max-width:710px}
+ .stage-clock .location-panel{align-self:start;margin-top:clamp(20px,9vh,90px)}
+}
+.stage-safe .location-panel{background:linear-gradient(145deg,#282822eb,#101b25f2);border-color:#cda77089}
+.stage-safe .object-visual .lock-plate{box-shadow:0 0 16px #0b1015bb}
+.stage-safe .screen-location-intro .location-title h1{font-size:3.6rem}
+body[data-scene=safe][data-phase=reward] .landscape{animation:room-reveal .8s ease-out}
+@keyframes room-reveal{from{filter:brightness(.6)}to{filter:brightness(1)}}
+/* Lanterns illuminate their original environment, not another object. */
+.lantern-glow{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff3aaee 0%,#ffc46b70 12%,#ffc8791d 40%,transparent 70%);opacity:0;transition:opacity .55s;mix-blend-mode:screen}
+.lantern-glow.lit{opacity:1}
+body[data-scene=woods][data-phase=reward] .landscape{animation:forest-light .95s ease-out}
+@keyframes forest-light{from{filter:brightness(.55)}to{filter:brightness(1)}}
+/* On the station, only the isolated illustration moves along the vacant track. */
+.scene-train{position:absolute;left:3%;bottom:39%;width:94%;height:auto;filter:drop-shadow(0 7px 5px #081b22a0)}
+.departing-train{animation:departure 4.6s cubic-bezier(.4,.01,.75,1) forwards}
+@keyframes departure{0%,12%{transform:translateX(0)}100%{transform:translateX(-125%)}}
+.rail-steam{position:absolute;left:11%;top:39%;width:8%;aspect-ratio:1;border-radius:50%;background:#e7edf377;filter:blur(16px);animation:steam-away 3s ease-out forwards}
+@keyframes steam-away{to{transform:translate(-360%,-90%) scale(2.5);opacity:0}}
+.stage-train .wagon{background:linear-gradient(145deg,#952c3b,#5d2330);border:2px solid #e7cb87;box-shadow:0 0 0 1px #451724,0 5px 10px #0005;position:relative}
+.stage-train .wagon:nth-child(even){background:linear-gradient(145deg,#357760,#234438)}
+.stage-train .wagon>span:first-child{filter:drop-shadow(0 1px 1px #000)}
+.stage-train .wagon:after{box-shadow:0 0 0 1px #e4b554,0 0 5px #d4a55c}
+.stage-train .wagon:before{box-shadow:0 0 0 1px #e4b554,0 0 5px #d4a55c}
+.stage-train .wagon{background-image:radial-gradient(circle at 13% 11%,#fff1a8 0 2px,transparent 3px),radial-gradient(circle at 38% 11%,#fff1a8 0 2px,transparent 3px),radial-gradient(circle at 63% 11%,#fff1a8 0 2px,transparent 3px),radial-gradient(circle at 88% 11%,#fff1a8 0 2px,transparent 3px),linear-gradient(145deg,#952c3b,#5d2330)}
+/* The tower's painted dial gets only two moving hands, registered to its artwork. */
+.painted-clock{position:absolute;left:83%;top:32.3%;width:31%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.painted-hand{position:absolute;left:calc(50% - 2px);bottom:50%;height:32%;width:4px;border-radius:65% 65% 3px 3px;transform-origin:50% 100%;background:linear-gradient(90deg,#392611,#b48b3e,#513319);box-shadow:0 1px 1px #f7df89;transform:rotate(305deg)}
+.painted-hand.minute{height:42%;width:3px;transform:rotate(48deg)}
+.painted-clock>i{position:absolute;width:5%;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#f1d591,#865b23);box-shadow:0 1px 2px #402810}
+.painted-clock.running .minute{animation:clock-minute 5s linear infinite}
+.painted-clock.running .hour{animation:clock-hour 35s linear infinite}
+@keyframes clock-minute{from{transform:rotate(48deg)}to{transform:rotate(408deg)}}
+@keyframes clock-hour{from{transform:rotate(305deg)}to{transform:rotate(665deg)}}
+/* Gold light runs along the real sleigh and crystal energy returns. */
+.sleigh-aura{position:absolute;left:70%;top:61%;width:42%;height:24%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fff0a25e,#ffc36b38 43%,transparent 69%);mix-blend-mode:screen;opacity:var(--energy);transition:opacity .4s}
+.sleigh-aura.charged{animation:sleigh-charge 1.8s infinite alternate}
+.sleigh-light{position:absolute;transform:translate(-50%,-50%);width:3%;aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(#fff8cf,#f4ca6c6e 36%,transparent 68%);mix-blend-mode:screen;transition:opacity .6s}
+.sleigh-light.lit{opacity:1}
+@keyframes sleigh-charge{from{opacity:.6;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+.stage-sleigh .location-panel{background:linear-gradient(145deg,#3d272cec,#152839f2);border-color:#e0b9758f}
+.star-aura{position:absolute;left:79%;top:14%;width:45%;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;background:radial-gradient(circle,#fffbd6 0 1.8%,#fff8b9d9 2.5%,#ffdc6b66 10%,#ffc46b1e 35%,transparent 65%);mix-blend-mode:screen;pointer-events:none}
+.star-aura.ignited{opacity:1;animation:star-awakens 1.65s ease-out both,star-breathe 3s 1.7s ease-in-out infinite}
+.star-aura.ignited i,.star-aura.ignited b{display:block;position:absolute;top:50%;left:50%;width:95%;height:3%;background:linear-gradient(90deg,transparent,#ffe49d22,#ffffee, #ffe49d22,transparent);transform:translate(-50%,-50%);filter:blur(1px)}
+.star-aura.ignited b{transform:translate(-50%,-50%) rotate(90deg)}
+@keyframes star-awakens{0%{opacity:0;scale:.2}35%{opacity:1;scale:1.5}100%{opacity:1;scale:1}}
+@keyframes star-breathe{50%{opacity:.68}}
+body[data-scene=polar][data-phase=reward] .landscape{animation:sky-awakens 2s both}
+@keyframes sky-awakens{from{filter:brightness(.6)}40%{filter:brightness(1.55)}to{filter:brightness(1.05)}}
+.ice-glow,.mirror-glow,.table-glow{position:absolute;opacity:0;mix-blend-mode:screen;transform:translate(-50%,-50%);width:20%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#e6faffd7,#9fe5fb45 19%,transparent 66%);transition:opacity .5s}
+.mirror-glow{height:49%;width:26%;background:radial-gradient(ellipse,#cef8ff77,#9de6ff2b 38%,transparent 68%)}
+.table-glow{width:17%;background:radial-gradient(#fff6c6cb,#ffd78c51 20%,transparent 70%)}
+.ice-glow.lit,.mirror-glow.lit,.table-glow.lit{opacity:1}
+/* Meeting between the two heroes, on the same snowy storybook stage. */
+.story-world .landscape{filter:brightness(.73)}
+.story-world main.screen-twist{max-width:none;min-height:calc(100svh - 68px);padding:12px 20px;justify-content:center}
+.twist-scene{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:calc(100svh - 92px);justify-content:space-between;max-width:1250px}
+.twist-scene h1{font-size:clamp(2rem,5vw,4.3rem);color:#ffe4a9;text-shadow:0 3px 20px #000;text-align:center}
+.twist-heroes{display:flex;justify-content:center;align-items:end;height:clamp(220px,52vh,570px);width:100%;gap:7vw;margin-top:auto}
+.twist-heroes .full-hero{width:40%;height:100%;object-fit:contain;filter:brightness(.72) drop-shadow(0 9px 15px #000);transition:filter .4s,transform .4s;transform:scale(.96)}
+.twist-heroes .speaker-active{filter:drop-shadow(0 0 15px #e8c48688);transform:scale(1.025)}
+.twist-dialog{padding:16px 22px;border:1px solid #d9c4927a;border-radius:18px;background:#0b2036ee;box-shadow:0 14px 40px #0007;width:min(900px,100%);position:relative;z-index:2}
+.twist-dialog p{font-size:clamp(1.1rem,1.8vw,1.5rem);line-height:1.5;margin:4px 0 12px}
+.twist-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.twist-dialog .speaker{font-size:1.15rem}
+/* Finale uses actual complete viewport, not an image inside a frame. */
+.final-world>header{display:none}
+.final-world main.screen-final{min-height:100svh;width:100%;max-width:none;padding:20px 18px;justify-content:center;overflow:hidden}
+.final-world .landscape{background-size:cover;background-position:center}
+.final-cinematic{width:100%;max-width:none!important;min-height:calc(100svh - 40px);margin:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:0!important;background:none!important;box-shadow:none!important;padding:clamp(14px,4vw,48px)!important;overflow:visible;isolation:isolate}
+.final-copy{position:relative;z-index:3;text-align:center;text-shadow:0 2px 7px #000,0 0 30px #102849;max-width:1000px}
+.final-copy h1{font-size:clamp(2.3rem,7.3vw,7rem);color:#ffe2a2;line-height:1.05;margin:8px auto 14px}
+.final-copy p{color:white;font-size:clamp(1.05rem,1.7vw,1.42rem);line-height:1.4}
+.final-copy .journey-crystals{justify-content:center}
+.final-flight{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:1}
+.final-reindeer{position:absolute;width:clamp(330px,55vw,880px);left:-70%;top:38%;filter:drop-shadow(0 0 19px #ffd88a70);animation:grand-flight 7s cubic-bezier(.22,.72,.37,1) both}
+@keyframes grand-flight{from{left:-70%;top:65%;transform:scale(.62)}45%{left:20%;top:38%;transform:scale(1)}100%{left:110%;top:8%;transform:scale(.4)}}
+.final-cinematic.celebration .final-copy{animation:final-title 2s ease-out both}
+@keyframes final-title{0%{opacity:0;transform:translateY(-20px)}100%{opacity:1;transform:translateY(0)}}
+.final-twinkles{position:absolute;inset:0;pointer-events:none;z-index:1}
+.final-twinkles .magic-spark{animation:magic-burst 3.4s var(--delay) infinite;opacity:1}
+.final-buttons{position:relative;z-index:4;justify-content:center;gap:10px}
+.final-buttons button{box-shadow:0 4px 16px #0008}
+.final-cinematic .teacher-note{position:absolute;right:10px;top:0}
+@media(max-width:850px){.map-world .giant-map{height:min(70svh,100vw);min-height:390px}.map-world .map-screen>.teacher-note{position:static}.common-equations{gap:6px}.common-equation{padding:7px;gap:2px}}
+@media(max-width:560px){
+ .map-world main.screen-map{padding:8px 3px 10px}
+ .map-world .map-head{padding:0 4px}
+ .map-world .giant-map{height:calc(100svh - 250px);min-height:390px;border-radius:8px}
+ .map-world .journey-pin{width:29px;height:29px}
+ .map-world .pin-label{font-size:.63rem;max-width:83px}
+ .map-world .map-legend{bottom:8px}
+ .map-world .map-legend button{font-size:.78rem;padding:7px 9px}
+ .world-stage .coordinate-fractions{gap:7px}
+ .coordinate-fractions .coordinate-answer{padding:6px 4px;gap:3px}
+ .world-stage .coordinate-fractions input{width:39px!important;font-size:.84rem;padding:3px}
+ .coordinate-fractions .answhole{width:35px!important}
+ .common-den{font-size:.87rem;gap:6px}
+ .common-equation .mulblock input{width:32px;font-size:.85rem}
+ .common-equation .fracinputs{width:44px}
+ .common-equation .math.big{font-size:1.12rem}
+ .common-equation .fracinputs input{padding:4px}
+ .twist-scene{min-height:calc(100svh - 115px)}
+ .twist-heroes{height:clamp(180px,36vh,300px);gap:8px}
+ .twist-heroes .full-hero{width:50%}
+ .twist-dialog{padding:14px}
+ .final-copy h1{font-size:clamp(2.4rem,11vw,4rem)}
+ .world-stage .next-mission{font-size:.95rem}
+ .world-stage .revealed .object-visual{min-height:86px}
+ .departing-train{animation-duration:4s}
+}
+@media(prefers-reduced-motion:reduce){.departing-train{animation:none;opacity:0}.painted-clock.running .painted-hand,.final-reindeer,.star-aura.ignited,.final-cinematic.celebration .final-copy{animation:none}.final-reindeer{left:18%;top:38%}}
+
+/* V8: a single, proportionally displayed panorama: no scenery behind the map. */
+body.map-world {background:#08182a!important}
+body.map-world>.landscape,body.map-world>.snowfall{display:none!important}
+body.map-world main.screen-map{padding:0!important;min-height:calc(100svh - 65px);justify-content:flex-start}
+.map-world .map-screen {width:100%;margin:0;padding:0;animation:none}
+.map-world .map-head{padding:9px 22px;margin:0;background:#08182a;gap:12px}
+.map-world .map-head h1{margin:0;font-size:clamp(1.35rem,2.4vw,2.1rem)}
+.map-world .map-layout{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.map-world .giant-map,.map-world.game-fullscreen .giant-map{width:min(100%,calc((100svh - 167px)*16/9));height:auto;min-height:0;max-height:none;aspect-ratio:16/9;border-radius:0;margin:0}
+.map-world .giant-map-art{background-image:url('art/journey-map.webp')!important;background-size:contain;background-repeat:no-repeat;background-position:center}
+.map-world .map-trail{opacity:.74}
+.map-world .map-legend{position:relative;transform:none;left:auto;bottom:auto;padding:5px 10px;margin:0;border:0;border-radius:0;background:none;box-shadow:none;width:auto;max-width:100%}
+.map-world .map-final button{margin:0}
+.map-world .map-screen>.teacher-note{position:relative;top:auto;left:auto;text-align:center;padding:3px 6px;margin:0}
+.map-world .pin-label{font-size:clamp(.65rem,1.05vw,.98rem);white-space:normal;max-width:145px}
+.map-world .journey-pin{width:40px;height:40px}
+.map-world .pin-label{background:#102942f5}
+.map-world .journey-pin.active .pin-label{background:#ffe0a2;color:#151c27}
+.art-garland{background-image:url('art/world-garland.webp');background-size:cover}
+.anchored-lock{position:absolute;left:30.3%;top:72.4%;transform:translate(-50%,-50%);padding:6px 11px;background:#1a2226eb;border:1px solid #c5a468;border-radius:8px;box-shadow:0 2px 6px #0009}
+.anchored-lock .lock-pins{display:flex;gap:5px}
+.anchored-lock .lock-pin{width:17px;height:11px;border-radius:3px}
+.safe-crystal{position:absolute;left:30%;top:48.6%;transform:translate(-50%,-50%);z-index:2;filter:drop-shadow(0 0 25px #ffe4a0)}
+.safe-crystal .crystal{width:62px;height:86px}
+.safe-crystal .gold-key{display:block;width:40px;height:12px;margin:2px auto;background:linear-gradient(#fff0a0,#a97017);border-radius:3px;position:relative;transform:rotate(-25deg)}
+.safe-crystal .gold-key:before{content:'';position:absolute;left:-15px;top:-5px;width:15px;height:15px;border:4px solid #efcc6d;border-radius:50%}
+.safe-crystal .gold-key:after{content:'';position:absolute;right:4px;top:7px;width:13px;height:9px;background:#c8953f;clip-path:polygon(0 0,100% 0,100% 100%,70% 100%,70% 40%,40% 40%,40% 100%,0 100%)}
+.stage-safe .location-visual .object-visual{min-height:0;height:0;padding:0}
+.stage-safe .location-visual .visual-caption{margin-top:0}
+.scene-train{bottom:42.5%;left:3%;width:94%;filter:drop-shadow(0 3px 2px #081b2280)}
+.rail-steam{top:29%;left:8%}
+.plane-polar{width:max(100vw,177.7778vh);height:max(100vh,56.25vw)}
+.star-aura{left:77%;top:22%;width:58%;background:radial-gradient(circle,#fff 0 1.5%,#fff5b4 2.5%,#ffda78bc 6%,#ffda7665 19%,#94d9ff33 43%,transparent 70%)}
+.star-aura.ignited i,.star-aura.ignited b{height:1.9%;background:linear-gradient(90deg,transparent,#ffe9a950,#fff, #ffe9a950,transparent)}
+.star-aura.ignited:after{content:'';position:absolute;inset:30%;background:conic-gradient(from 25deg,transparent,#ffe4a837 10deg,transparent 30deg,#ffefba70 60deg,transparent 90deg,#ffefba40 135deg,transparent 170deg,#ffefba50 250deg,transparent 270deg);border-radius:50%;animation:star-rays 22s linear infinite}
+@keyframes star-rays{to{transform:rotate(360deg)}}
+.star-aura.ignited{opacity:1;animation:star-awakens 1.9s ease-out both,star-breathe 3s 1.9s ease-in-out infinite}
+.garland-bulb{position:absolute;left:calc(57% + var(--bulb)*4%);top:calc(40% + sin(var(--bulb)*22deg)*18%);width:6%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff4c8 0 5%,#ffda78c9 12%,#ffa84361 35%,transparent 68%);opacity:0;mix-blend-mode:screen;transition:opacity .6s}
+.garland-bulb.lit{opacity:1;animation:bulb-flicker 2.5s calc(var(--bulb)*.14s) infinite alternate}
+@keyframes bulb-flicker{to{filter:brightness(1.4)}}
+@media(min-width:851px){.stage-garland .location-layout{grid-template-rows:1fr}.stage-garland .location-panel{grid-row:1;grid-column:1/7;align-self:center;max-width:710px}.stage-garland .location-visual{grid-row:1;grid-column:8/13;align-self:end;height:100%;padding-bottom:12vh}}
+.thanks-scene .twist-heroes{justify-content:center}
+.thanks-scene .thanks-hero{max-width:65%;height:min(68vh,670px);object-fit:contain;filter:drop-shadow(0 0 27px #ffe7b340)}
+.tree-star-install{position:absolute;right:24%;top:32%;z-index:2;pointer-events:none}
+.install-star{font-size:clamp(2.5rem,5vw,5rem);color:#fff3b7;text-shadow:0 0 20px #ffc953;animation:star-breathe 2.4s infinite}
+body.final-world[data-scene=final-snow] .landscape{animation:tree-reveal 2.5s ease-out both}
+@keyframes tree-reveal{0%{filter:brightness(.2)}45%{filter:brightness(.8)}75%{filter:brightness(1.3)}100%{filter:brightness(1)}}
+@media(max-width:850px){
+ .map-world .map-head{padding:8px 10px}.map-world .giant-map,.map-world.game-fullscreen .giant-map{width:100%;height:auto;min-height:0;aspect-ratio:16/9}
+ .map-world .route-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+ .map-world .map-legend{width:100%}.map-world .route-stop{min-height:40px;font-size:.82rem}.map-world .stop-art{display:none}
+ .map-world .map-final{display:flex;justify-content:center}.map-world .journey-pin{width:25px;height:25px}.map-world .pin-label{display:none}
+ .safe-crystal{left:44%;top:50%}
+}
+
+.map-world .map-trail{display:none}
+.painted-clock{left:78%;top:47.4%;width:38%}.plane-clock{left:auto;right:0;transform:translateY(-50%)}
+.garland-bulb{width:7.5%}
+
+/* Star travels to the very tip of the original tree; same square brightens afterward. */
+.tree-star-install{position:fixed;left:50%;top:50%;width:max(100vw,177.7778vh);height:max(100vh,56.25vw);transform:translate(-50%,-50%);right:auto;pointer-events:none}
+.tree-star-install .install-star{position:absolute;left:45%;top:60%;transform:translate(-50%,-50%);transition:left 1s cubic-bezier(.15,.55,.3,1),top 1s cubic-bezier(.15,.55,.3,1),scale 1s;filter:drop-shadow(0 0 20px #fff3ad)}
+.tree-star-install.installing .install-star{left:70.3%;top:8.6%;scale:.56}
+.final-snow-hero{position:absolute;left:5%;bottom:8%;height:min(60vh,570px);width:auto;object-fit:contain;filter:drop-shadow(0 0 20px #d8ebff7a);z-index:1;animation:final-title 2s .5s both}
+.snow-finale .final-copy{max-width:48%;align-self:flex-start;text-align:left;margin-left:2%;padding:0 12px}
+.snow-finale .final-copy h1{font-size:clamp(2rem,4.8vw,4.8rem)}
+.snow-finale .final-copy .journey-crystals{justify-content:flex-start}
+@media(max-width:850px){.snow-finale .final-copy{max-width:95%;align-self:center;text-align:center}.snow-finale .final-copy .journey-crystals{justify-content:center}.final-snow-hero{height:42vh}}
+
+/* Browser-verified alignment to the painted rail and pivot. */
+.painted-clock{left:77.9%;top:38.2%;width:35.8%}
+.scene-train{bottom:40.7%}
+.star-aura.ignited:after{inset:20%;background:conic-gradient(from 25deg,transparent,#ffe4a823 10deg,transparent 30deg,#ffefba55 60deg,transparent 90deg,#ffefba28 135deg,transparent 170deg,#ffefba30 250deg,transparent 270deg);mask-image:radial-gradient(circle,#000 0%,#0007 36%,transparent 69%);filter:blur(4px)}
+.star-aura.ignited i,.star-aura.ignited b{height:1.05%;width:78%;filter:blur(1.7px)}
+@media(min-width:851px){.map-world .map-legend{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:5}.map-world .map-final button:disabled{visibility:hidden}.map-world .giant-map,.map-world.game-fullscreen .giant-map{width:min(100%,calc((100svh - 155px)*16/9))}}

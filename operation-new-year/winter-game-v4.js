@@ -1,0 +1,213 @@
+/* Single isolated game runtime. Keep browser globals (including window.top) untouched. */
+(function () {
+'use strict';
+try {
+/* Illustrated objects and route artwork. Math and progress remain in game.js. */
+const sceneKeys={snow:['gifts','bridge','bakery','mirrors'],frost:['safe','woods','train','clock','sleigh','polar']};
+const sceneData={
+ gifts:{action:'Разложить подарки',before:'Подарки ждут маркировки',after:'Подарки готовы к отправлению',kind:'gifts'},
+ bridge:{action:'Восстановить мост',before:'Льдины ещё не соединены',after:'Переправа открыта',kind:'bridge'},
+ bakery:{action:'Завершить рецепт',before:'Угощение ещё не готово',after:'Угощение готово',kind:'bakery'},
+ mirrors:{action:'Открыть зеркала',before:'Зеркала запечатаны',after:'Зеркала открыты',kind:'mirrors'},
+ safe:{action:'Открыть сейф',before:'Замок заблокирован',after:'Сейф открыт',kind:'safe'},
+ woods:{action:'Осветить тропу',before:'Указатели занесены снегом',after:'Тропа освещена',kind:'woods'},
+ train:{action:'Отправить поезд',before:'Поезд стоит на станции',after:'Поезд отправлен',kind:'train'},
+ clock:{action:'Запустить часы',before:'Часы остановились',after:'Часы идут',kind:'clock'},
+ sleigh:{action:'Починить сани',before:'Механизм саней разряжен',after:'Сани восстановлены',kind:'sleigh'},
+ polar:{action:'Зажечь звезду',before:'Звезда погасла',after:'Полярная звезда светит',kind:'polar'}
+};
+const art=(key,extra='')=>'<div class="art art-'+key+' '+extra+'" aria-hidden="true"></div>';
+const crystal=(on=false)=>'<span class="crystal '+(on?'on':'')+'" aria-hidden="true"><i></i></span>';
+const sparks=()=>Array.from({length:16},(_,i)=>'<span class="magic-spark" style="--dx:'+(i*37%160-80)+'px;--dy:'+(-16-i*17%95)+'px;--delay:'+(i*.09)+'s;left:'+(6+i*29%88)+'%;top:'+(7+i*19%79)+'%"></span>').join('');
+const gear=()=>'<span class="gear"><i></i></span>';
+function objectMarkup(key,count,total){
+ let markers=Array.from({length:total},(_,i)=>'<span class="lock-pin '+(i<count?'charged':'')+'"></span>').join('');
+ if(key==='safe')return '<div class="safe-body"><div class="safe-inside">'+crystal(true)+'</div><div class="safe-door"><div class="safe-frame"><div class="safe-dial"><i></i></div><div class="safe-locks">'+markers+'</div><div class="safe-handle"></div></div></div></div>';
+ if(key==='train')return '<div class="train-track"><div class="train-run"><div class="engine"><i></i><b></b><em></em></div>'+Array.from({length:4},(_,i)=>'<div class="train-car"><i></i><b></b></div>').join('')+'</div></div>';
+ if(key==='bridge'||key==='woods')return '<div class="ice-crossing">'+Array.from({length:total},(_,i)=>'<div class="ice-stone '+(i<count?'charged':'')+'"><i></i></div>').join('')+'</div>';
+ if(key==='clock')return '<div class="gearbox">'+gear()+gear()+gear()+'</div><div class="lock-pins">'+markers+'</div>';
+ if(key==='mirrors')return '<div class="magic-mirrors">'+Array.from({length:total},(_,i)=>'<div class="mirror-frame '+(i<count?'charged':'')+'"><i></i></div>').join('')+'</div>';
+ if(key==='sleigh')return '<div class="energy-core"><div class="core-orb"><i></i></div><div class="energy-cells">'+markers+'</div></div>';
+ if(key==='polar')return '<div class="polar-orb"><div class="polar-star"></div></div>';
+ if(key==='gifts')return '<div class="gift-line">'+Array.from({length:total},(_,i)=>'<div class="gift-box '+(i<count?'charged':'')+'"><i></i></div>').join('')+'</div>';
+ return '<div class="cookie-line">'+Array.from({length:total},(_,i)=>'<div class="cookie '+(i<count?'charged':'')+'"><i></i></div>').join('')+'</div>';
+}
+function effectDone(){return !!get().effects?.[get().stage]}
+let soundEnabled=false;try{soundEnabled=localStorage.getItem('ny-sound')==='1'}catch{}
+let audioCtx;
+function playEffect(kind){if(!soundEnabled)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();const t=audioCtx.currentTime;const length=kind==='open'?.24:.12;const buffer=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*length),audioCtx.sampleRate);const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++){let x=i/data.length;data[i]=(Math.random()*2-1)*Math.exp(-x*10)*.22}const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();src.buffer=buffer;filter.type='bandpass';filter.frequency.value=kind==='open'?950:1850;filter.Q.value=1.6;gain.gain.value=.35;src.connect(filter).connect(gain).connect(audioCtx.destination);src.start(t)}catch{}}
+function refreshSound(){const b=document.querySelector('#sound');if(b){b.textContent=soundEnabled?'Звук: вкл.':'Звук: выкл.';b.setAttribute('aria-pressed',String(soundEnabled))}}
+document.querySelector('#sound').onclick=()=>{soundEnabled=!soundEnabled;try{localStorage.setItem('ny-sound',soundEnabled?'1':'0')}catch{}refreshSound();playEffect('check')};refreshSound();
+
+'use strict';
+const $=s=>document.querySelector(s);
+const F=(a,b)=>'<span class="frac"><span>'+a+'</span><span>'+b+'</span></span>';
+const M=(w,a,b)=>w+' '+F(a,b);
+const math=s=>'<span class="math">'+s+'</span>';
+const q=(type,prompt,answer,extra={})=>({type,prompt,answer,...extra});
+const frac=(prompt,n,d)=>q('fraction',prompt,[n,d]);
+const single=(prompt,answer)=>q('single',prompt,answer);
+const multi=(prompt,options,answer)=>q('multi',prompt,answer,{options});
+const order=(prompt,options,answer)=>q('order',prompt,answer,{options});
+const line=(prompt,div,max,points,answer)=>q('line-read',prompt,answer,{div,max,points});
+const place=(prompt,div,max,answer)=>q('line-place',prompt,answer,{div,max});
+const mirror=(a,b,c,d,k)=>q('mirror','Заполни пропуски и укажи дополнительный множитель.',[k,c,d],{a,b,c,d,showD:true});
+const common=(a,b,c,d,l,k1,k2)=>q('common','Приведи дроби к наименьшему общему знаменателю.',[l,k1,k2,a*k1,c*k2],{a,b,c,d});
+const stage=(icon,title,story,reward,tasks)=>({icon,title,story,reward,tasks});
+const routes={
+snow:{name:'Снегурочка',icon:'❄️',time:'10–15 минут',mission:'Зажечь ёлку на главной площади',intro:'Ночная буря погасила главную ёлку. Её волшебная звезда рассыпалась на четыре ледяных кристалла. Снегурочка просит тебя найти их до начала праздника.',stages:[
+stage('🎁','Мастерская подарков','Ветер перепутал этикетки подарков. Снеговик-почтальон покажет дорогу к кристаллу, если ты восстановишь маркировку.','Этикетки на месте! Снеговик отдаёт первый кристалл и показывает путь к реке.',[
+frac('Из 12 подарков 5 упакованы в голубую бумагу. Какая часть всех подарков голубая?',5,12),
+multi('Выбери все неправильные дроби.',[math(F(3,8)),math(F(7,7)),math(F(9,5)),math(F(4,9))],[1,2]),
+q('fraction','Какая часть плиток закрашена голубым?', [3,8],{visual: [8,3]})]),
+stage('🧊','Ледяная переправа','Лёд раскололся, и мост исчез. Найди нужные льдинки по координатам — новый мост откроет путь к пекарне.','Ледяной мост восстановлен! Под последней льдинкой спрятан второй кристалл.',[
+line('Запиши координаты отмеченных льдинок A, B и C в виде дроби или смешанного числа.',4,2,{2:'A',5:'B',7:'C'},[[1,2],[5,4],[7,4]]),
+place('Отметь на прямой точку '+math(F(7,4))+'.',4,2,7),
+frac('Выдели целую часть: '+math(F(11,4))+'.',11,4),
+frac('Запиши неправильной дробью: '+math(M(2,3,5))+'.',13,5)]),
+stage('🍪','Волшебная пекарня','Олени остались без угощения. Пекарь потерял записи о количестве ингредиентов. Помоги завершить рецепт, чтобы олени смогли принести третий кристалл.','Угощение готово. Олени привезли третий кристалл!',[
+frac('Вычисли: '+math(F(3,8)+' + '+F(5,8)),1,1),
+frac('Вычисли: '+math(F(4,7)+' + '+F(5,7)),9,7),
+frac('Вычисли: '+math(M(2,2,9)+' + '+F(4,9)),8,3),
+frac('Вычисли: '+math('1 − '+F(3,7)),4,7)]),
+stage('🪞','Зеркальный дворец','Последний кристалл за тремя волшебными зеркалами. Они меняют вид дроби, не меняя её значения. Восстанови отражения, используя только домножение.','Все зеркала раскрылись. Четвёртый кристалл найден — пора восстановить звезду!',[
+mirror(2,5,6,15,3),{...mirror(3,7,9,21,3),showD:false},mirror(4,6,16,24,4)])]},
+frost:{name:'Дед Мороз',icon:'🎅',time:'15–20 минут',mission:'Запустить волшебные сани',intro:'Снежная буря повредила механизм саней. Его шесть кристаллов рассыпались по деревне. Без света Полярной звезды сани не взлетят, а подарки останутся в мастерской. Дед Мороз просит тебя восстановить всё до отправления.',stages:[
+stage('🔐','Секретный склад','Дверь склада заблокирована. Восстанови код замка, чтобы получить инструменты и первый кристалл.','Замок открыт! Первый кристалл найден среди инструментов.',[
+multi('Выбери все числа, которые делятся одновременно на 2 и на 9.',['125','126','235','342','450','513'],[1,3,4]),
+multi('Выбери все делители числа 36.',['4','5','6','8','9','12'],[0,2,4,5]),
+single('Найди наименьшее общее кратное чисел 12 и 18.',36)]),
+stage('🌲','Заснеженный лес','Буря замела все указатели. Восстанови координаты ориентиров, чтобы обнаружить безопасную тропу и найти кристалл.','Тропа открылась! На дорожном столбе сияет второй кристалл.',[
+line('Определи координаты точек A, B и C (дробь или смешанное число).',6,3,{5:'A',8:'B',15:'C'},[[5,6],[4,3],[5,2]]),
+place('Отметь точку D с координатой '+math(F(13,6))+'.',6,3,13),
+place('Отметь точку E с координатой '+math(M(1,2,3))+'.',6,3,10)]),
+stage('🚂','Поезд подарков','Вагоны сошли с правильного пути. Собери их в порядке возрастания чисел. В последнем вагоне спрятан кристалл.','Поезд тронулся! Третий кристалл возвращён.',[
+order('Нажимай на вагоны в порядке возрастания.',[math(F(7,4)),math(M(1,1,2)),math(F(9,4)),math(F(3,4))],[3,1,0,2]),
+frac('Представь '+math(M(3,2,7))+' неправильной дробью.',23,7)]),
+stage('🕰️','Башня часов','Часы остановились, потому что шестерёнки потеряли общий ритм. Подбери наименьший общий знаменатель и дополнительные множители.','Часы снова идут! Четвёртый кристалл выскользнул из механизма.',[
+common(5,6,3,8,24,4,3),
+common(7,12,5,18,36,3,2),
+common(4,9,5,6,18,2,3)]),
+stage('🛠️','Мастерская саней','Сани почти готовы. Чтобы включить двигатель, нужно восстановить правильные количества волшебной энергии.','Двигатель запущен. Но вдруг гаснет последний фонарь: Полярная звезда разряжена!',[
+frac('Вычисли: '+math(F(5,6)+' + '+F(3,4)),19,12),
+frac('Вычисли: '+math(F(7,8)+' − '+F(1,3)),13,24),
+frac('Вычисли: '+math('1 − '+F(5,12)+' − '+F(1,6)),5,12),
+frac('Вычисли: '+math(M(3,1,6)+' − '+M(1,3,4)),17,12)]),
+stage('🌟','Тайна Полярной звезды','Последний кристалл не потерялся — он разрядился. Нужно вычислить недостающую долю энергии, чтобы зарядить его и осветить небо.','Полярная звезда снова светит! Все шесть кристаллов собраны.',[
+frac('Первый кристалл восстановил '+math(F(3,8))+', второй — '+math(F(1,6))+', третий — '+math(F(1,4))+' всего запаса энергии. Какую часть ещё нужно восстановить?',5,24)])]}
+};
+const KEY='ny-drobi-v1';
+function blank(){return {stage:0,answers:{},launched:false}}
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY));return {snow:x?.snow||blank(),frost:x?.frost||blank()}}catch{return {snow:blank(),frost:blank()}}}
+let state=read(),mode=null,lastMode='snow';
+function save(){if(teacher)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
+const get=()=>(teacher?previewState:state)[mode],route=()=>routes[mode],idOf=i=>get().stage+'-'+i;
+function record(i){return get().answers[idOf(i)]||(get().answers[idOf(i)]={value:null,ok:false})}
+function el(tag,cl,html){let e=document.createElement(tag);if(cl)e.className=cl;if(html!==undefined)e.innerHTML=html;return e}
+function mkbtn(label,fn,cls=''){let b=el('button',cls,label);b.type='button';b.addEventListener('click',fn);return b}
+function input(value='',label='Ответ',cls='single-input'){let e=el('input',cls);e.inputMode='numeric';e.autocomplete='off';e.setAttribute('aria-label',label);e.value=value??'';return e}
+function parseFraction(s){s=String(s).trim().replace(/\s*\/\s*/g,'/');let m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/);if(m&&+m[3]>0&&+m[2]<+m[3])return [+m[1]*+m[3]+ +m[2],+m[3]];m=s.match(/^(\d+)\/(\d+)$/);if(m&&+m[2]>0)return [+m[1],+m[2]];if(/^\d+$/.test(s))return [+s,1];return null}
+function eq(a,b){return a&&Number.isSafeInteger(a[0])&&Number.isSafeInteger(a[1])&&a[1]>0&&a[0]*b[1]===b[0]*a[1]}
+function fromFields(v){let [w,n,d]=v.map(x=>String(x).trim());if(!w&&!n&&!d)return null;if(!/^\d+$/.test(w||'0'))return null;if(!n&&!d)return w?[+w,1]:null;if(!/^\d+$/.test(n)||!/^\d+$/.test(d)||+d===0)return null;if(w&&+n>=+d)return null;return [+w*+d+ +n,+d]}
+function same(a,b){return JSON.stringify(a)===JSON.stringify(b)}
+function validate(t,v){
+ if(t.type==='fraction'){const a=fromFields(v);if(!eq(a,t.answer))return false;if(t.prompt.includes('неправильной дробью'))return !String(v[0]).trim()&&+v[1]>=+v[2];if(t.prompt.includes('Выдели целую часть'))return +v[0]>0&&+v[1]>0&&+v[1]<+v[2];return true}
+ if(t.type==='single')return /^\d+$/.test(String(v).trim())&&Number(v)===t.answer;
+ if(t.type==='multi')return same([...v].sort((a,b)=>a-b),t.answer);
+ if(t.type==='order')return same(v,t.answer);
+ if(t.type==='line-place')return v===t.answer;
+ if(t.type==='line-read')return v.every((x,j)=>eq(parseFraction(x),t.answer[j]));
+ if(t.type==='mirror')return v.every((x,j)=>/^\d+$/.test(String(x).trim())&&+x===t.answer[j]);
+ if(t.type==='common')return v.every((x,j)=>/^\d+$/.test(String(x).trim())&&+x===t.answer[j]);
+ return false;
+}
+function renderTask(t,i,parent){const rec=record(i);let card=el('article','task'+(rec.ok?' correct':''));card.dataset.task=i;card.innerHTML='<div class="prompt">'+t.prompt+'</div>';if(t.visual){let v=el('div','visualparts');for(let j=0;j<t.visual[0];j++)v.append(el('i',j<t.visual[1]?'filled':''));card.append(v)}
+ let body=el('div','taskrow'),controls=[],readValue=()=>null;
+ const field=(val,label,cl)=>{const e=input(val,label,cl);controls.push(e);return e};
+ const remember=()=>{rec.value=readValue();save()};
+ if(t.type==='fraction'){
+ let v=rec.value||['','',''];let wrap=el('div','answer'),w=field(v[0],'Целая часть (если есть)','answhole'),n=field(v[1],'Числитель'),d=field(v[2],'Знаменатель');w.placeholder='целая';n.placeholder='числ.';d.placeholder='знам.';let f=el('div','fracinputs');f.append(n,d);wrap.append(w,f);body.append(wrap);readValue=()=>[w.value,n.value,d.value];card.append(el('p','answer-caption','Целую часть заполняй при необходимости. Для целого числа дробные поля оставь пустыми.'));
+ }else if(t.type==='single'){let x=field(rec.value,'Ответ');body.append(x);readValue=()=>x.value}
+ else if(t.type==='multi'||t.type==='order'){
+ let chosen=Array.isArray(rec.value)?[...rec.value]:[];let options=el('div','options');let list=t.type==='order'?el('div','order-list'):null;
+ function repaint(){options.replaceChildren();t.options.forEach((o,j)=>{if(list&&chosen.includes(j))return;let b=mkbtn(o,()=>{chosen=chosen.includes(j)?chosen.filter(x=>x!==j):[...chosen,j];remember();repaint()},'option '+(list?'wagon ':'')+(chosen.includes(j)?'selected':''));b.disabled=rec.ok;options.append(b)});if(list){list.replaceChildren();if(!chosen.length)list.append(el('span','meta','Состав пока пуст'));chosen.forEach(j=>{let b=mkbtn(t.options[j]+' <span class="wagon-remove">×</span>',()=>{chosen=chosen.filter(x=>x!==j);remember();repaint()},'wagon');b.disabled=rec.ok;list.append(b)})}}
+ readValue=()=>chosen;repaint();body.append(options);if(list)card.append(list);
+ }else if(t.type==='line-read'||t.type==='line-place'){
+ const wrap=el('div','linewrap'),nl=el('div','numberline');let selected=rec.value;for(let j=0;j<=t.div*t.max;j++){let tick=t.type==='line-place'?mkbtn('',()=>{selected=j;remember();nl.querySelectorAll('.tick').forEach((x,k)=>x.classList.toggle('selected',k===j))},'tick'):el('div','tick');tick.classList.toggle('integer',j%t.div===0);tick.classList.toggle('selected',t.type==='line-place'&&selected===j);tick.innerHTML='<span class="mark"></span>'+(j%t.div===0?'<span class="label">'+j/t.div+'</span>':'')+(t.points?.[j]?'<span class="point">'+t.points[j]+'</span>':'');if(tick.tagName==='BUTTON'){tick.setAttribute('aria-label','Деление '+j+' от нуля');controls.push(tick)}nl.append(tick)}wrap.append(nl);card.append(wrap);
+ if(t.type==='line-place'){readValue=()=>selected}
+ else{let v=rec.value||['','',''],cr=el('div','coords'),fields=['A','B','C'].map((l,j)=>{let label=el('label','',l+' = ');let x=field(v[j],'Координата '+l);x.inputMode='text';x.placeholder='';label.append(x);cr.append(label);return x});body.append(cr);readValue=()=>fields.map(x=>x.value);card.append(el('p','answer-caption','Можно записать дробью через / или смешанным числом через пробел (например, 2 1/5).'))}
+ }else if(t.type==='mirror'){
+ let v=rec.value||['','',''];const m=field(v[0],'Дополнительный множитель'),n=field(v[1],'Новый числитель'),d=field(v[2],'Новый знаменатель');let group=el('div','mirror');group.innerHTML='<span class="math big">'+F(t.a,t.b)+'</span>';let mb=el('span','mulblock');mb.append(el('span','','╲'),m);group.append(mb,el('span','math big','='));let fi=el('div','fracinputs');if(t.showD){fi.append(n,el('span','math',String(t.d)));d.value=t.d}else{fi.append(el('span','math',String(t.c)),d);n.value=t.c}group.append(fi);body.append(group);readValue=()=>[m.value,n.value,d.value];
+ }else if(t.type==='common'){
+ let v=rec.value||['','','','',''];let original=el('div','math big',F(t.a,t.b)+' и '+F(t.c,t.d));card.append(original);let grid=el('div','denomgrid'),fs=[];
+ ['Общий знаменатель','Множитель к первой (╲)','Множитель ко второй (╲)','Новый числитель 1','Новый числитель 2'].forEach((l,j)=>{let label=el('label','',l);let f=field(v[j],l);label.append(f);grid.append(label);fs.push(f)});body.append(grid);readValue=()=>fs.map(f=>f.value)
+ }
+ const fb=el('div','feedback'+(rec.ok?' ok':''),rec.ok?'✓ Верно!':'');fb.setAttribute('aria-live','polite');const check=mkbtn(rec.ok?'✓ Проверено':'Проверить',()=>{if(rec.ok)return;const v=readValue();rec.value=v;const good=validate(t,v);rec.ok=good;save();fb.textContent=good?'✓ Верно!':'Пока не получилось. Проверь ответ и попробуй ещё раз.';fb.classList.toggle('ok',good);card.classList.toggle('correct',good);card.classList.toggle('wrong',!good);if(good){playEffect('check');check.textContent='✓ Проверено';check.disabled=true;card.querySelectorAll('input,button').forEach(e=>e.disabled=true);reward()}},'check');check.disabled=rec.ok;controls.forEach(e=>{e.disabled=rec.ok;e.addEventListener('input',remember);e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();check.click()}})});body.append(check);card.append(body,fb);parent.append(card);
+}
+
+'use strict';
+/* A separate, non-persistent rehearsal session is used by the tutor. */
+let teacher=false,previewState={snow:blank(),frost:blank()},screen='intro',introBeat=0,taskIndex=0,renderVersion=0,transitionTimer=null;
+const story=[
+ {actor:'frost',name:'Дед Мороз',title:'Новый год под угрозой!',text:'Здравствуй! Сегодня ночью над нашей деревней пронеслась снежная буря. Она разметала волшебные кристаллы, и мои сани больше не могут взлететь. Подарки детям под угрозой!',map:'map-frost'},
+ {actor:'snow',name:'Снегурочка',title:'Нам нужна твоя помощь',text:'Погасла и главная ёлка. Кристаллы спрятаны в разных уголках зимней деревни. Давай найдём их, решая математические загадки, и вернём праздник!',map:'map-snow'}
+];
+const mapCoords={snow:[[15,76],[70,66],[25,43],[81,19]],frost:[[24,80],[45,61],[70,48],[54,39],[83,30],[88,10]]};
+function clearTransition(){clearTimeout(transitionTimer);transitionTimer=null;renderVersion++}
+function bg(key){const b=$('.landscape');b.style.backgroundImage='linear-gradient(180deg,rgba(5,15,31,.25),rgba(5,15,31,.48) 60%,rgba(5,15,31,.82)),url("'+(key==='winter'?'winter.webp':'art/'+key+'.webp')+'")';b.style.backgroundPosition='center';document.body.dataset.scene=key}
+function updateHeader(){document.body.classList.toggle('snowmode',mode==='snow');document.body.classList.toggle('teacher-mode',teacher);$('#teacher').setAttribute('aria-pressed',String(teacher));$('#teacher').textContent=teacher?'Репетитор: вкл.':'Режим репетитора';$('#reset').disabled=!mode||teacher;$('#switch').disabled=screen==='choice';$('#mapButton').hidden=!mode||screen==='map';let label=$('#teacher');label.title=teacher?'Выйти из просмотра без изменения прогресса ученика':'Свободный просмотр всех локаций и заданий';}
+function setScreen(s,key){clearTransition();screen=s;bg(key);updateHeader();$('#app').className='screen screen-'+s;$('#app').replaceChildren();window.scrollTo(0,0)}
+function appendButton(parent,label,fn,cls='primary'){const b=mkbtn(label,fn,cls);parent.append(b);return b}
+function crystalRow(n,total){return '<div class="journey-crystals" aria-label="Кристаллы: '+n+' из '+total+'">'+Array.from({length:total},(_,j)=>crystal(j<n)).join('')+'</div>'}
+function companion(){const r=route(),n=teacher?Math.min(Object.keys(get().effects||{}).length,r.stages.length):get().stage;return '<div class="companion">'+art(mode,'companion-portrait')+'<div><b>'+r.name+'</b><small>'+(teacher?'Просмотр репетитора':'Кристаллы '+n+' из '+r.stages.length)+'</small></div>'+crystalRow(n,r.stages.length)+'</div>'}
+function teacherStrip(){return teacher?'<div class="teacher-note">Свободный просмотр: прогресс ученика не изменяется</div>':''}
+function home(){mode=null;introBeat=0;intro()}
+function intro(){mode=null;const st=story[introBeat];setScreen('intro','winter');const app=$('#app');
+ app.innerHTML='<section class="opening"><div class="opening-map">'+art(st.map,'opening-map-art')+'<div class="opening-map-title">Операция: спасти Новый год</div></div><div class="opening-dialog">'+art(st.actor,'opening-portrait')+'<div class="dialog-body"><div class="speaker">'+st.name+'</div><h1>'+st.title+'</h1><p>'+st.text+'</p><div class="opening-actions"></div></div></div></section>';
+ let action=$('.opening-actions');if(introBeat>0)appendButton(action,'Назад',()=>{introBeat--;intro()},'quiet');appendButton(action,introBeat===story.length-1?'Выбрать героя':'Далее',()=>{if(introBeat<story.length-1){introBeat++;intro()}else choose()});}
+function choose(){mode=null;setScreen('choice','winter');const app=$('#app');app.innerHTML='<div class="choice-heading"><h1>Кому поможем?</h1><p>Выбери своего спутника. У каждого — своя дорога и своя миссия.</p></div>'+teacherStrip()+'<div class="hero-choices"></div>';const grid=$('.hero-choices');
+ for(const k of ['frost','snow']){const r=routes[k],s=(teacher?previewState:state)[k],card=el('article','hero-choice '+k,art(k,'choice-portrait')+'<div class="choice-copy"><h2>'+r.name+'</h2><h3>'+r.mission+'</h3><p>'+r.time+' · '+r.stages.length+(k==='snow'?' локации':' локаций')+'</p>'+crystalRow(Math.min(s.stage,r.stages.length),r.stages.length)+'<div class="choice-actions"></div></div>');appendButton(card.querySelector('.choice-actions'),s.stage>=r.stages.length?'Открыть карту':s.stage>0?'Продолжить путь':'Отправиться в путь',()=>openRoute(k));grid.append(card)}
+ appendButton(app,'Посмотреть предысторию',()=>{introBeat=0;intro()},'quiet backstory');}
+function openRoute(k){mode=lastMode=k;showMap()}
+function showMap(){if(!mode){choose();return}const r=route(),s=get(),total=r.stages.length;setScreen('map','winter');const app=$('#app');app.innerHTML='<section class="map-screen">'+teacherStrip()+'<div class="map-head"><div><h1>Карта путешествия</h1><p>'+(s.stage>=total?'Все кристаллы собраны! Можно завершить миссию.':teacher?'Выбирай любую локацию для просмотра.':'Следующая остановка подсвечена. Нажми на её номер.')+'</p></div>'+companion()+'</div><div class="map-layout"><div class="giant-map">'+art('map-'+mode,'giant-map-art')+'<svg class="map-trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+mapCoords[mode].map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#f9d08d" stroke-width="1" stroke-dasharray="2.3 1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="map-pins"></div></div><div class="map-legend"><h2>'+r.mission+'</h2><div class="route-stops"></div><div class="map-final"></div></div></div></section>';
+ const coords=mapCoords[mode];let pinList=$('.map-pins'),stops=$('.route-stops');
+ r.stages.forEach((st,i)=>{let completed=teacher?!!s.effects?.[i]:i<s.stage,active=i===s.stage,can=teacher||active;const status=completed?'done':active?'active':'locked';let b=mkbtn(String(i+1),()=>enterLocation(i),'journey-pin '+status);b.style.left=coords[i][0]+'%';b.style.top=coords[i][1]+'%';b.setAttribute('aria-label','Локация '+(i+1)+': '+st.title+(completed?' (пройдено)':can?'':' (закрыто)'));b.title=st.title;b.disabled=!can;pinList.append(b);let stop=mkbtn('<span class="stop-num">'+(completed&&!teacher?'✓':i+1)+'</span>'+art(sceneKeys[mode][i],'stop-art')+'<span>'+st.title+'</span>',()=>enterLocation(i),'route-stop '+status);stop.disabled=!can;stops.append(stop)});
+ const finalBtn=appendButton($('.map-final'),mode==='snow'?'Зажечь главную ёлку':'Запустить волшебные сани',()=>final(),'primary');finalBtn.disabled=!(teacher||s.stage>=total);if(!teacher&&s.stage<total)finalBtn.title='Сначала собери все кристаллы.';}
+function enterLocation(i){let r=route(),s=get();if(!teacher&&i!==s.stage)return;if(i<0||i>=r.stages.length)return;if(teacher)s.stage=i;taskIndex=teacher?0:Math.max(0,r.stages[i].tasks.findIndex((_,j)=>!record(j).ok));showLocationIntro()}
+function countSolved(){return route().stages[get().stage].tasks.filter((_,i)=>record(i).ok).length}
+function stageShell(phase){const r=route(),i=get().stage,st=r.stages[i],key=sceneKeys[mode][i],data=sceneData[key],total=st.tasks.length,count=countSolved();setScreen(phase,key);const app=$('#app');let visualCount=phase==='reward'?total:count;
+ app.innerHTML='<section class="location stage-'+key+'">'+teacherStrip()+'<div class="location-top"><div><div class="location-kicker">Локация '+(i+1)+' из '+r.stages.length+'</div><h1>'+st.title+'</h1></div>'+companion()+'</div><div class="location-layout"><div class="location-visual '+(phase==='reward'?'revealed':'')+' object-'+key+'"><div class="visual-caption">'+(phase==='reward'?data.after:data.before)+'</div><div class="object-visual">'+objectMarkup(key,visualCount,total)+sparks()+'</div><div class="visual-progress"><div class="object-meter"><i style="width:'+100*visualCount/total+'%"></i></div><span>'+visualCount+' из '+total+'</span></div></div><div class="location-panel"></div></div></section>';return {r,i,st,key,data,total,count,panel:$('.location-panel')};}
+function characterMessage(text){return '<div class="mission-dialog">'+art(mode,'mission-portrait')+'<div><div class="speaker">'+route().name+'</div><p>'+text+'</p></div></div>'}
+function showLocationIntro(){let {st,panel,total,count}=stageShell('location-intro');panel.innerHTML='<div class="panel-label">Что произошло?</div>'+characterMessage(st.story)+'<div class="panel-actions"></div>';let actions=panel.querySelector('.panel-actions');appendButton(actions,'К карте',showMap,'quiet');appendButton(actions,count===total&&!teacher?'Завершить испытание':'Начать испытание',()=>{if(!teacher&&count===total){if(effectDone())showReward();else showActivation()}else{if(!teacher){let j=st.tasks.findIndex((_,n)=>!record(n).ok);taskIndex=Math.max(0,j)}showTask()}})}
+function showTask(){const {st,total,panel}=stageShell('task');if(taskIndex>=total){showActivation();return}if(!teacher&&record(taskIndex).ok){let j=st.tasks.findIndex((_,i)=>!record(i).ok);if(j<0){showActivation();return}taskIndex=j}
+ panel.innerHTML='<div class="task-top"><span class="panel-label">Задание '+(taskIndex+1)+' из '+total+'</span><div class="question-dots">'+st.tasks.map((_,i)=>'<span class="'+(record(i).ok?'done':i===taskIndex?'active':'')+'"></span>').join('')+'</div></div><div class="single-task"></div><div class="task-nav"></div>';
+ renderTask(st.tasks[taskIndex],taskIndex,panel.querySelector('.single-task'));let nav=panel.querySelector('.task-nav');if(teacher){const prev=appendButton(nav,'Предыдущее',()=>{taskIndex--;showTask()},'quiet');prev.disabled=taskIndex===0;appendButton(nav,'Показать ответ',()=>showTeacherAnswer(st.tasks[taskIndex]),'quiet');appendButton(nav,taskIndex===total-1?'К механизму':'Следующее',()=>{taskIndex++;showTask()},'primary');let jump=el('div','teacher-jump');st.tasks.forEach((_,j)=>{let b=appendButton(jump,String(j+1),()=>{taskIndex=j;showTask()},j===taskIndex?'primary':'quiet');b.setAttribute('aria-label','Задание '+(j+1))});panel.append(jump)}else if(record(taskIndex).ok){appendButton(nav,'Далее',advanceTask)}}
+function showTeacherAnswer(t){const card=$('.single-task .task');if(!card)return;let box=card.querySelector('.teacher-answer');if(box){box.remove();return}let a=t.answer,out='';const format=x=>Array.isArray(x)?math(F(x[0],x[1])):String(x);
+ if(t.type==='fraction'){if(t.prompt.includes('Выдели целую часть'))out=math(M(Math.floor(a[0]/a[1]),a[0]%a[1],a[1]));else if(a[0]%a[1]===0)out=String(a[0]/a[1]);else out=format(a);}else if(t.type==='single')out=a;else if(t.type==='multi'||t.type==='order')out=a.map(j=>t.options[j]).join(' · ');else if(t.type==='line-read')out=a.map((x,i)=>['A','B','C'][i]+' = '+format(x)).join('; ');else if(t.type==='line-place')out=math(F(a,t.div));else if(t.type==='mirror')out='Множитель: '+a[0]+'; '+math(F(a[1],a[2]));else if(t.type==='common')out='Знаменатель: '+a[0]+'; множители: '+a[1]+' и '+a[2]+'; '+math(F(a[3],a[0]))+' и '+math(F(a[4],a[0]));
+ card.append(el('div','teacher-answer','Ответ: '+out))}
+function reward(){if(screen!=='task')return;const solved=countSolved(),total=route().stages[get().stage].tasks.length;const key=sceneKeys[mode][get().stage];const vis=$('.location-visual');if(vis){vis.querySelector('.object-visual').innerHTML=objectMarkup(key,solved,total)+sparks();vis.querySelector('.object-meter i').style.width=100*solved/total+'%';vis.querySelector('.visual-progress span').textContent=solved+' из '+total;}
+ $('.question-dots')?.children[taskIndex]?.classList.add('done');let v=renderVersion;const task=$('.single-task .task');if(task)task.classList.add('solved-transition');clearTimeout(transitionTimer);transitionTimer=setTimeout(()=>{if(v===renderVersion&&screen==='task')advanceTask()},900);}
+function advanceTask(){if(teacher){taskIndex++;showTask();return}let st=route().stages[get().stage];let j=st.tasks.findIndex((_,i)=>!record(i).ok);if(j===-1){showActivation()}else{taskIndex=j;showTask()}}
+function showActivation(){const {panel,data,st}=stageShell('activation');panel.innerHTML='<div class="panel-label">Испытание завершено</div><h2>'+(teacher?'Механизм готов к просмотру':'Все загадки разгаданы!')+'</h2>'+characterMessage('Теперь активируй механизм. Кристалл совсем близко!')+'<div class="panel-actions"></div>';appendButton(panel.querySelector('.panel-actions'),data.action,()=>{get().effects??={};get().effects[get().stage]=true;save();playEffect('open');showReward()});}
+function showReward(){const {panel,st}=stageShell('reward');panel.innerHTML='<div class="reward-crystal">'+crystal(true)+'</div><h2>Кристалл найден!</h2>'+characterMessage(st.reward)+'<div class="panel-actions"></div>';appendButton(panel.querySelector('.panel-actions'),'Забрать кристалл и вернуться на карту',()=>{get().stage++;save();showMap()});}
+function final(){let r=route(),s=get(),isSnow=mode==='snow';if(!teacher&&s.stage<r.stages.length){showMap();return}setScreen('final',s.launched?(isSnow?'final-snow':'final-frost'):(isSnow?'map-snow':'sleigh'));let app=$('#app');app.innerHTML='<section class="final journey-final">'+teacherStrip()+crystalRow(r.stages.length,r.stages.length)+'<h1>'+(s.launched?'Новый год спасён!':isSnow?'Звезда восстановлена!':'Сани готовы к вылету!')+'</h1><p id="finaltext">'+(s.launched?(isSnow?'Площадь снова сияет. Гирлянды зажглись, и жители собрались у ёлки. Праздник начался!':'Полярная звезда осветила путь. Сани отправились в небо, и подарки обязательно доберутся до детей!'):(isSnow?'Установи звезду на верхушку ёлки и верни свет деревне.':'Запусти волшебный механизм и помоги Деду Морозу отправиться в путь.'))+'</p><div class="ceremony '+(s.launched?'lit':'')+'"><div class="aurora"></div>'+art(s.launched?(isSnow?'final-snow':'final-frost'):(isSnow?'map-snow':'sleigh'),'final-art')+(s.launched&&!isSnow?'<div class="flight-sky"><img class="flying-sleigh" src="art/flying-sleigh.webp" alt="Дед Мороз летит на санях с оленями"></div>':'')+'<div class="final-glow"></div>'+sparks()+'</div><div class="actions" id="finalActions"></div></section>';let a=$('#finalActions');appendButton(a,'К карте',showMap,'quiet');if(!s.launched)appendButton(a,isSnow?'Зажечь ёлку':'Запустить сани',()=>{s.launched=true;save();playEffect('open');final()});else{appendButton(a,'Повторить финал',()=>{s.launched=false;save();final()},'quiet');appendButton(a,'Выбрать персонажа',choose)}}
+function toggleTeacher(){teacher=!teacher;previewState={snow:blank(),frost:blank()};if(mode)showMap();else choose()}
+$('#teacher').onclick=toggleTeacher;$('#home').onclick=home;$('#switch').onclick=choose;$('#mapButton').onclick=showMap;
+$('#reset').onclick=()=>{if(mode&&!teacher)$('#resetDialog').showModal()};$('#cancelReset').onclick=()=>$('#resetDialog').close();$('#confirmReset').onclick=()=>{if(!mode||teacher)return;state[mode]=blank();save();$('#resetDialog').close();showMap()};
+for(let i=0;i<32;i++){const f=el('span','flake','❄');f.style.cssText='left:'+(i*37%100)+'%;font-size:'+(9+i%9)+'px;animation-duration:'+(9+i%10)+'s;animation-delay:-'+(i*.9)+'s';$('.snow').append(f)}
+home();
+
+} catch (error) {
+  console.error('Ошибка запуска новогодней игры:', error);
+  const app = document.getElementById('app');
+  if (app) {
+    const dialog = app.querySelector('.dialog-body');
+    if (dialog) {
+      const p = dialog.querySelector('p');
+      if (p) p.textContent = 'Игра не смогла загрузиться. Нажмите «Обновить игру», чтобы повторить запуск.';
+    } else {
+      app.innerHTML = '<section class="opening"><div class="opening-dialog"><div class="dialog-body"><h1>Игра не загрузилась</h1><p>Обновите страницу и попробуйте ещё раз.</p><a href="?v=4">Обновить игру</a></div></div></section>';
+    }
+  }
+}
+})();

@@ -1,0 +1,225 @@
+/* Each puzzle lives in the environment rather than in a framed dashboard. */
+body.immersive-stage>header{display:none}
+body.immersive-stage .landscape{background-size:cover;background-position:center;filter:none}
+body.immersive-stage .snowfall{opacity:.55}
+body[data-scene=safe].immersive-stage .snowfall,body[data-scene=gifts].immersive-stage .snowfall,body[data-scene=clock].immersive-stage .snowfall,body[data-scene=bakery].immersive-stage .snowfall,body[data-scene=mirrors].immersive-stage .snowfall,body[data-scene=sleigh].immersive-stage .snowfall{display:none}
+body.immersive-stage main.screen{max-width:none;min-height:100svh;padding:clamp(12px,2.1vw,28px) clamp(14px,3vw,42px) 25px;justify-content:flex-start}
+body.immersive-stage.game-fullscreen main.screen{padding-top:46px}
+body.immersive-stage.game-fullscreen .world-full{display:none}
+.world-stage{width:100%;max-width:1600px;min-height:calc(100svh - 55px);display:flex;flex-direction:column;position:relative;isolation:isolate}
+.world-stage .location-top{position:relative;z-index:5;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 10px}
+.world-stage .location-title{padding:10px 0;max-width:60%;text-shadow:0 3px 4px #000c,0 0 28px #000}
+.world-stage .location-title h1{font-size:clamp(1.7rem,3.8vw,3.7rem);line-height:1.04;color:#fff4d8}
+.world-hud{display:flex;align-items:flex-end;flex-direction:column;gap:7px;min-width:0}
+.world-hud .companion{background:#10233ad9;backdrop-filter:blur(8px);border:1px solid #fff4d837;padding:7px 10px;border-radius:13px}
+.world-hud .companion small{font-size:.77rem}
+.world-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+.world-controls button{border:1px solid #f3e7d34d;background:#0b1c2ed9;min-height:32px;font-size:.78rem;padding:5px 9px;border-radius:20px;backdrop-filter:blur(8px);color:#f3f5fa}
+.world-controls button:hover{background:#294659}
+.world-stage .teacher-note{position:relative;align-self:flex-end;margin-bottom:3px;font-size:.78rem;padding:4px 8px;opacity:.95}
+.world-stage .location-layout{flex:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(100px,1fr) auto;gap:0;align-items:end;min-height:calc(100svh - 170px);position:relative;padding-bottom:7px}
+.world-stage .location-visual{grid-column:1/-1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;align-self:end;width:100%;padding:0 0 12px;min-height:0;height:100%;background:none;border:0;box-shadow:none;border-radius:0;position:relative;pointer-events:none}
+.world-stage .location-visual .object-visual{height:auto;min-height:72px;width:100%;overflow:visible;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;position:relative}
+.world-stage .location-visual .visual-caption{font-size:.89rem;letter-spacing:.01em;line-height:1.35;padding:5px 12px;border-radius:99px;background:#0a1c2cba;color:#fff3d4;text-align:center;backdrop-filter:blur(8px);text-shadow:0 1px 3px #000;margin-top:8px}
+.world-stage .visual-progress{width:105px;display:flex;align-items:center;justify-content:center;gap:7px;margin:5px auto 0}
+.world-stage .visual-progress .object-meter{height:4px;background:#172b3eaf}
+.world-stage .visual-progress span{display:none}
+.world-stage .location-panel{grid-row:2;grid-column:3/11;position:relative;z-index:3;align-self:end;margin:0;padding:clamp(14px,2.1vw,26px);border-radius:16px;max-width:100%;background:linear-gradient(145deg,#102439ed,#081a2ceb);border:1px solid #c9d6db4d;box-shadow:0 14px 40px #0008;backdrop-filter:blur(13px);animation:panel-in .32s ease-out both}
+.world-stage .surface-name{display:inline-block;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:#e7ca91;margin:0 0 10px}
+.world-stage .surface-content{min-width:0}
+.world-stage .surface-content h2{font-size:clamp(1.3rem,2.3vw,2rem);line-height:1.13}
+.world-stage .single-task .task .prompt{font-size:clamp(1.17rem,2vw,1.65rem);margin:7px 0 14px;line-height:1.38}
+.world-stage .task-top{margin:0 0 7px}
+.world-stage .task-top .panel-label{color:#d5e0e9;font-size:.77rem;letter-spacing:.01em}
+.world-stage .single-task .taskrow{min-height:40px;gap:10px}
+.world-stage .single-task .check{margin-left:auto}
+.world-stage .panel-actions{margin-top:15px}
+.world-stage .mission-dialog{padding:0;background:transparent;border:0;align-items:flex-start}
+.world-stage .mission-dialog p{font-size:clamp(1.04rem,1.55vw,1.28rem);line-height:1.45}
+.world-stage .mission-dialog .speaker{font-size:1rem}
+.world-stage .mission-portrait{width:56px;height:56px}
+.world-stage .question-dots span{width:9px;height:9px}
+.world-stage .teacher-jump{margin-top:8px}
+.world-stage .teacher-jump button{min-height:31px;width:32px}
+.world-stage .task-nav{margin-top:8px}
+.world-stage .task-nav button{min-height:33px;padding:5px 9px}
+.world-stage .task .feedback{margin-top:8px}
+.world-stage .single-task .answer-caption{font-size:.88rem;margin:5px 0 10px}
+.world-stage .single-task .prompt .math{font-size:1.12em}
+.world-stage .world-motes{position:absolute;inset:0;pointer-events:none;z-index:0}
+.world-motes .magic-spark{opacity:.3;animation:world-mote 8s var(--delay) infinite ease-in-out}
+@keyframes world-mote{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:.75;transform:translate(10px,-18px)}}
+.world-stage .just-solved .magic-spark{animation:magic-burst 1s both}
+.world-stage .world-crystal{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);z-index:3;margin:0;filter:drop-shadow(0 0 30px #fff3a6)}
+.world-stage .world-crystal .crystal{width:64px;height:90px;animation:crystal-rise 1.4s cubic-bezier(.15,.7,.2,1) both,crystal-hover 2.8s 1.4s ease-in-out infinite}
+@keyframes crystal-rise{from{opacity:0;transform:translateY(40px) scale(.25)}to{opacity:1;transform:translateY(-15px) scale(1)}}
+@keyframes crystal-hover{50%{transform:translateY(-25px)}}
+.world-stage .revealed .visual-caption{background:#385449de;color:#eaffcf}
+.world-stage .revealed .object-visual{min-height:160px}
+.screen-reward .world-stage .location-panel{text-align:left}
+.screen-reward .world-stage .panel-actions .primary{width:100%}
+/* Vault: code plate, then the open vault. The illustration itself is the room. */
+.stage-safe .location-layout{grid-template-rows:minmax(170px,1fr) auto}
+.stage-safe .location-visual{grid-row:1;grid-column:1/7;justify-content:flex-end;padding-bottom:0}
+.stage-safe .location-panel{grid-column:6/13;grid-row:2;background:linear-gradient(130deg,#232722f5,#101d28f0);border-color:#d6b78094}
+.stage-safe .surface-name{color:#f3d09b}
+.lock-plate{display:flex;gap:18px;align-items:center;padding:11px 15px;border:2px solid #d5b87f;border-radius:10px;background:linear-gradient(#7a674c,#323c3d 58%,#665840);box-shadow:0 4px 13px #0009,inset 0 0 0 3px #342f26}
+.plate-bolt{width:9px;height:9px;border-radius:50%;background:#cbb887;box-shadow:inset 0 2px 3px #000}
+.lock-plate .lock-pin{width:26px;height:18px;border-radius:4px}
+.stage-safe .option{min-width:74px;padding:11px 15px;background:linear-gradient(150deg,#967445,#57462e);border:1px solid #f3d599;font-size:1.14rem;color:#fff8df;border-radius:6px;position:relative}
+.stage-safe .option:before{content:'';position:absolute;top:5px;left:5px;width:4px;height:4px;border-radius:50%;background:#f1d398}
+.stage-safe .option.selected{background:#f4d293;color:#30220f}
+.world-stage .opened-vault{scale:1.55;margin-bottom:32px}
+.object-safe.revealed .safe-door{animation:vault-open 1.15s ease-out both}
+@keyframes vault-open{from{transform:rotateY(0)}to{transform:rotateY(-113deg)}}
+/* Forest and bridge: path and markings across the entire foreground. */
+.stage-woods .location-panel,.stage-bridge .location-panel{grid-column:2/12;max-width:1000px;width:100%;justify-self:center;background:linear-gradient(135deg,#102c45e8,#081b30ef);border-color:#a1e5f87a}
+.stage-woods .location-visual,.stage-bridge .location-visual{justify-content:flex-end}
+.trail-lamps,.rail-signal{display:flex;gap:clamp(28px,6vw,80px);align-items:end}
+.scene-lamp{display:block;width:27px;height:43px;position:relative;background:linear-gradient(90deg,#2c373e,#d7b681 20%,#5a5141 30%,#172b39 90%);border:2px solid #c8b07d;border-radius:8px 8px 5px 5px;box-shadow:0 8px 18px #0008;transform:rotate(-2deg)}
+.scene-lamp:before{content:'';position:absolute;left:4px;right:4px;top:-9px;height:10px;background:#b89a65;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.scene-lamp i{position:absolute;inset:5px;background:#233a45;border-radius:3px;transition:background .3s}
+.scene-lamp.charged i{background:#fff0a0;box-shadow:0 0 15px 6px #ffd78b88}
+.stage-woods .linewrap,.stage-bridge .linewrap{border:0;background:linear-gradient(180deg,#153f56b0,#2e77927d,#122a3a);border-radius:8px;padding:10px 12px 15px}
+.stage-woods .numberline,.stage-bridge .numberline{min-width:330px}
+.stage-woods .numberline:before{border-color:#f6dfa5;border-top-style:dashed}
+.stage-woods .numberline .point,.stage-bridge .numberline .point{color:#ffe7a2;text-shadow:0 0 10px #edc46f}
+.stage-bridge .linewrap{background:linear-gradient(180deg,#163d59,#2b607b 50%,#14324c)}
+.stage-bridge .ice-crossing{perspective:400px;gap:8px;transform:rotateX(10deg)}
+.stage-bridge .ice-stone{width:clamp(42px,8vw,85px);height:clamp(45px,7vw,72px);filter:drop-shadow(0 0 7px #98ecff77)}
+/* Train platform: the actual response options are wagons, with a track underneath. */
+.stage-train .location-layout{grid-template-rows:minmax(130px,1fr) auto}
+.stage-train .location-panel{grid-column:2/12;max-width:1020px;width:100%;justify-self:center;background:linear-gradient(160deg,#102e3eea,#14222beF);border-color:#d4be8a8c}
+.stage-train .options,.stage-train .order-list{gap:12px;justify-content:center}
+.stage-train .wagon{min-width:75px;min-height:54px;padding:12px 18px;background:linear-gradient(#a44b43,#662b36);border:2px solid #f7d99a}
+.stage-train .wagon:nth-child(even){background:linear-gradient(#346b78,#20404e)}
+.stage-train .wagon .math{font-size:1.25rem}
+.stage-train .order-list{margin-top:8px}
+.stage-train .rail-signal{gap:15px}
+.stage-train .rail-signal .scene-lamp{height:28px;width:24px;border-radius:50%}
+.stage-train .rail-signal .scene-lamp:before{display:none}
+.stage-train .train-track{max-width:650px}
+.steam{position:absolute;top:0;left:35%;width:45px;height:45px;border-radius:50%;background:#fcf9dc80;filter:blur(9px);animation:steam-drift 2.8s infinite ease-out}
+@keyframes steam-drift{to{opacity:0;transform:translate(70px,-100px) scale(2.5)}}
+/* Clock tower: readable working clock, indicator wheels matching each answer. */
+.stage-clock .location-layout{grid-template-rows:minmax(100px,1fr) auto}
+.stage-clock .location-panel{grid-column:1/8;grid-row:2;background:linear-gradient(145deg,#2e251cea,#151d2bef);border-color:#d1a96b9f}
+.stage-clock .location-visual{grid-column:8/13;grid-row:1;justify-content:flex-end}
+.clock-mechanism{display:flex;align-items:center;flex-direction:column;gap:12px}
+.clock-face{position:relative;width:clamp(135px,16vw,208px);aspect-ratio:1;border:8px ridge #cba868;border-radius:50%;background:radial-gradient(#ffe9b0,#d8aa62 64%,#6b4d25 90%);box-shadow:0 0 34px #ffcf6650,0 6px 15px #000a}
+.clock-face i{position:absolute;left:calc(50% - 1px);top:4%;height:8%;width:3px;background:#49351e;transform-origin:50% 575%;transform:rotate(var(--angle));border-radius:3px}
+.clock-face b{width:12px;height:12px;background:#49391e;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%}
+.clock-hand{position:absolute;bottom:50%;left:calc(50% - 2px);width:5px;background:#48331f;transform-origin:50% 100%;border-radius:4px;box-shadow:0 0 2px #fff1b6}
+.clock-hand.hour{height:27%;transform:rotate(75deg)}
+.clock-hand.minute{height:37%;transform:rotate(130deg)}
+.clock-wheels{display:flex;gap:5px;align-items:center}
+.clock-wheel{width:38px;height:38px;border-radius:50%;background:repeating-conic-gradient(#97804a 0 11deg,transparent 11deg 20deg);display:grid;place-items:center;filter:drop-shadow(0 2px 4px #000)}
+.clock-wheel i{width:79%;height:79%;border:4px double #c7aa72;border-radius:50%;background:#655033}
+.clock-wheel.charged{filter:drop-shadow(0 0 7px #ffcb68);background:repeating-conic-gradient(#ffda79 0 11deg,transparent 11deg 20deg)}
+.revealed .clock-wheel{animation:gear-turn 3.8s linear infinite}
+.revealed .clock-wheel:nth-child(even){animation-direction:reverse}
+.revealed .clock-hand.minute{animation:clock-run 3s linear infinite}
+.revealed .clock-hand.hour{animation:clock-run 18s linear infinite}
+@keyframes clock-run{to{transform:rotate(360deg)}}
+.stage-clock .denomgrid{gap:8px}
+.stage-clock .denomgrid label{font-size:.85rem}
+.stage-clock .denomgrid input{width:80px}
+.stage-clock .denomgrid label:first-child{color:#f4d699}
+/* Gift workshop: labels on the wrapping station, warm burgundy and gold. */
+.stage-gifts .location-visual{grid-column:1/7}
+.stage-gifts .location-panel{grid-column:5/13;background:linear-gradient(150deg,#472831ee,#142738f0);border-color:#f1c48f9a}
+.stage-gifts .gift-line{gap:clamp(8px,2vw,24px)}
+.world-stage .object-gifts .gift-line{scale:1;margin:10px 0}
+.stage-gifts .gift-box{width:65px;height:63px;background:linear-gradient(90deg,#a6363c 0 40%,#ebca81 40% 60%,#7d242b 60%);opacity:.8}
+.stage-gifts .gift-box:nth-child(even){background:linear-gradient(90deg,#488bb1 0 40%,#eac88c 40% 60%,#215875 60%)}
+.stage-gifts .gift-box.charged{filter:drop-shadow(0 0 12px #fff0a9)}
+.stage-gifts .visualparts{grid-template-columns:repeat(8,minmax(16px,35px));gap:5px}
+.stage-gifts .visualparts i{width:100%;height:36px;border-radius:4px;background:linear-gradient(90deg,#82424b 0 41%,#c3a979 42% 58%,#82424b 59%);border-color:#e4c69d}
+.stage-gifts .visualparts i.filled{background:linear-gradient(90deg,#71d2ed 0 41%,#cce8f9 42% 58%,#71d2ed 59%)}
+.stage-gifts .option{background:linear-gradient(150deg,#6e394a,#453044);border-color:#d3aaa8}
+.stage-gifts .option.selected{background:#a6e4f7;color:#123046}
+/* Bakery: recipe table in gold/amber, animated cookies. */
+.stage-bakery .location-panel{grid-column:1/7;background:linear-gradient(145deg,#483123ee,#231f25f5);border-color:#edc894ad}
+.stage-bakery .location-visual{grid-column:7/13;grid-row:1;justify-content:flex-end}
+.stage-bakery .cookie-line{gap:15px}
+.stage-bakery .cookie{width:64px;height:64px}
+.stage-bakery .answer .fracinputs input{background:#372b27;border-color:#b89064}
+/* Mirror palace: the original/changed fractions framed like reflections. */
+.stage-mirrors .location-panel{grid-column:3/11;background:linear-gradient(145deg,#245674d9,#102842ef);border-color:#b9edffab}
+.stage-mirrors .magic-mirrors{gap:clamp(12px,4vw,47px)}
+.stage-mirrors .mirror-frame{width:clamp(57px,9vw,95px);height:clamp(75px,11vw,124px)}
+.stage-mirrors .mirror{justify-content:center}
+.stage-mirrors .mirror>.math,.stage-mirrors .mirror>.fracinputs{border-color:#ded5a9;background:linear-gradient(135deg,#336d92,#183c60)}
+.stage-mirrors .mirror>.math:nth-child(3){border:0;background:none;box-shadow:none;padding:0}
+.stage-mirrors .mulblock{color:#f0d99d}
+/* Sleigh workshop: charging controls beneath the full-size sleigh. */
+.stage-sleigh .location-visual{grid-column:7/13;grid-row:1}
+.stage-sleigh .location-panel{grid-column:1/8;background:linear-gradient(145deg,#3b2b32ed,#182234f0);border-color:#d2a9889e}
+.stage-sleigh .energy-core{gap:14px}
+.stage-sleigh .core-orb{width:100px;height:100px}
+.stage-sleigh .energy-cells .lock-pin{height:37px;width:16px}
+.stage-polar .location-panel{grid-column:3/11;background:linear-gradient(145deg,#152f48eb,#0c1a32f2);border-color:#a3bdf0a3}
+.stage-polar .polar-orb{width:145px;height:145px;border:0;background:radial-gradient(#d7e3ef38,transparent 70%)}
+.stage-polar .polar-orb.charged .polar-star{opacity:1;filter:drop-shadow(0 0 14px #ffe4a0)}
+/* Show the foreground mechanism above each task on narrow screens. */
+@media(max-width:850px){
+ .world-stage .location-top{gap:9px;align-items:flex-start}
+ .world-stage .location-title{max-width:51%}
+ .world-hud .companion{padding:6px 8px}
+ .world-controls button{font-size:.72rem;padding:5px 7px}
+ .world-stage .location-layout{min-height:calc(100svh - 155px);grid-template-rows:minmax(150px,1fr) auto}
+ .world-stage .location-panel{grid-column:2/12}
+ .world-stage .location-visual{grid-column:1/13}
+ .stage-clock .location-visual{grid-column:7/13}
+ .stage-safe .location-visual,.stage-gifts .location-visual{grid-column:1/7}
+}
+@media(max-width:560px){
+ body.immersive-stage main.screen{padding:10px 10px 16px}
+ .world-stage .location-top{display:flex;flex-direction:column;gap:5px;margin-bottom:5px;align-items:stretch}
+ .world-stage .location-title{max-width:none;padding:0}
+ .world-stage .location-title h1{font-size:1.75rem}
+ .world-hud{flex-direction:row;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+ .world-hud .companion{gap:5px;flex:0 1 auto;padding:5px 7px}
+ .world-hud .companion .journey-crystals{gap:3px}
+ .world-hud .companion b{font-size:.82rem}
+ .world-hud .companion small{font-size:.68rem}
+ .world-controls{justify-content:flex-start}
+ .world-controls button{min-height:30px;font-size:.72rem;padding:4px 7px}
+ .world-stage .location-layout{min-height:calc(100svh - 145px);grid-template-rows:minmax(110px,1fr) auto;padding-bottom:0}
+ .world-stage .location-panel,.world-stage .location-visual{grid-column:1/-1}
+ .world-stage .location-panel{padding:14px;border-radius:14px}
+ .world-stage .single-task .task .prompt{font-size:1.1rem;line-height:1.42}
+ .world-stage .single-task .option{min-height:43px;font-size:1.04rem}
+ .world-stage .single-task .check{margin-left:0;min-height:40px;padding:8px 13px}
+ .world-stage .location-visual{padding:0 0 8px}
+ .world-stage .location-visual .object-visual{min-height:68px;padding:0}
+ .world-stage .visual-caption{font-size:.78rem;margin-top:4px}
+ .world-stage .surface-name{font-size:.69rem;margin-bottom:5px}
+ .world-stage .mission-portrait{width:38px;height:38px}
+ .world-stage .mission-dialog p{font-size:1rem}
+ .world-stage .denomgrid{gap:7px}
+ .world-stage .denomgrid label{font-size:.78rem;flex:1 1 27%}
+ .world-stage .denomgrid input{width:100%;min-width:0}
+ .world-stage .teacher-jump{gap:4px}
+ .world-stage .task-nav button{font-size:.78rem}
+ .world-stage .single-task .numberline{min-width:330px}
+ .world-stage .clock-face{width:107px;border-width:5px}
+ .world-stage .clock-wheel{width:29px;height:29px}
+ .world-stage .clock-mechanism{gap:5px}
+ .world-stage .world-crystal .crystal{width:45px;height:64px}
+ .world-stage .revealed .object-visual{min-height:120px}
+ .world-stage .opened-vault{scale:.95;margin-bottom:5px}
+ .stage-train .wagon{min-width:57px;padding:8px 10px;font-size:.98rem}
+ .stage-train .wagon .math{font-size:1rem}
+ .stage-gifts .gift-box,.stage-bakery .cookie{width:47px;height:47px}
+ .stage-mirrors .mirror>.math,.stage-mirrors .mirror>.fracinputs{padding:7px}
+ .stage-polar .polar-orb{width:100px;height:100px}
+ .stage-polar .polar-star{width:76px;height:76px}
+}
+@media(prefers-reduced-motion:reduce){.world-motes .magic-spark,.world-stage .world-crystal .crystal,.revealed .clock-hand,.revealed .clock-wheel,.steam{animation:none}}
+/* Fit the interactive scene to the viewport while allowing longer problems to scroll. */
+body.immersive-stage main.screen{padding-bottom:16px}
+.world-stage{min-height:calc(100svh - 2 * clamp(12px,2.1vw,28px) - 16px)}
+.world-stage .location-layout{min-height:0;flex:1}
+@media(min-width:851px){.stage-safe .location-panel,.stage-gifts .location-panel,.stage-clock .location-panel,.stage-sleigh .location-panel,.stage-bakery .location-panel{margin-bottom:clamp(12px,6vh,65px)}}
+@media(max-width:560px){.world-stage{min-height:calc(100svh - 26px)}.world-stage .location-layout{min-height:0}}
