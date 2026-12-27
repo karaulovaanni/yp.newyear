@@ -68,6 +68,8 @@ body.map-world.game-fullscreen main.screen-map{min-height:100svh;padding-top:36p
 .stage-safe .location-panel{background:linear-gradient(145deg,#282822eb,#101b25f2);border-color:#cda77089}
 .stage-safe .object-visual .lock-plate{box-shadow:0 0 16px #0b1015bb}
 .stage-safe .screen-location-intro .location-title h1{font-size:3.6rem}
+body[data-scene=safe][data-phase=reward] .landscape{animation:room-reveal .8s ease-out}
+@keyframes room-reveal{from{filter:brightness(.6)}to{filter:brightness(1)}}
 /* Lanterns illuminate their original environment, not another object. */
 .lantern-glow{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff3aaee 0%,#ffc46b70 12%,#ffc8791d 40%,transparent 70%);opacity:0;transition:opacity .55s;mix-blend-mode:screen}
 .lantern-glow.lit{opacity:1}
