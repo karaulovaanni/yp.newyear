@@ -41,7 +41,10 @@ function renderBoard(){
  $('main').innerHTML=`<section class="board"><div class="roundhead"><div><h1>${r===0?'Первый':'Второй'} раунд</h1><p>Выберите категорию и стоимость вопроса</p></div><div class="rounds">${[0,1].map(i=>`<button class="${i===r?'active':'plain'}" data-action="round" data-round="${i}">Раунд ${i+1}</button>`).join('')}</div></div><div class="grid">${ROUNDS[r].map((c,ci)=>`<div class="category"><b>${icons[r*5+ci]}</b><span>${esc(c.name)}</span></div>${c.questions.map(q=>{const done=state.played.includes(q.id);return `<button class="cell ${done?'played':''}" data-action="question" data-id="${q.id}" ${done?'disabled':''} aria-label="${esc(c.name)} — ${q.value}${done?', сыграно':''}">${done?'<span>✓</span>':q.value}</button>`}).join('')}`).join('')}</div><div class="board-bottom"><div class="progress"><div class="track"><i style="width:${count*4}%"></i></div>Сыграно ${count} из 25</div><button class="${total===50||count===25?'gold':'plain'}" data-action="${r===0?'next-round':'finish'}">${r===0?'Второй раунд →':'Завершить игру →'}</button></div></section>`;
 }
 function images(arr){return arr?.length?`<div class="pictures">${arr.map(src=>`<img src="${esc(src)}" alt="Изображение задания" loading="eager">`).join('')}</div>`:''}
-function video(q){const v=q.video;if(!v)return '';if(v.local)return `<video controls autoplay playsinline preload="auto" src="${esc(v.local)}" aria-label="Видео с ответом"></video>`;return `${v.embed?`<iframe title="Видео с ответом" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen src="${esc(v.embed)}?autoplay=1&rel=0"></iframe>`:''}<a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${v.embed?'Если ролик не загрузился, открыть источник ↗':'Открыть видео с цитатой ↗'}</a>`}
+function video(q){const v=q.video;if(!v)return '';if(v.local)return `<video controls autoplay playsinline preload="auto" src="${esc(v.local)}" aria-label="Видео с ответом"></video>`;
+const player=v.embed?`<iframe id="quote-player" title="Видео с ответом" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen src="${esc(v.embed)}?autoplay=1&rel=0"></iframe>`:'';
+return `${player}<div class="video-links"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${v.embed?'Открыть источник ↗':'Найденный источник цитаты ↗'}</a>${v.alternativeEmbed?`<button class="plain" data-action="video-alt">${esc(v.alternativeLabel)}</button><a href="${esc(v.alternativeUrl)}" target="_blank" rel="noopener noreferrer">Другой источник ↗</a>`:''}</div>`}
+
 function eligible(t){return !state.active?.attempts.some(a=>a.team===t.id)}
 function renderQuestion(){
  const a=state.active,q=byId(a.id), closed=a.revealed, log=a.attempts.map(x=>`${esc(x.name)}: ${sign(x.delta)}`).join(' · ');
@@ -84,6 +87,7 @@ document.addEventListener('click',e=>{
  else if(a==='correct')answer(true)
  else if(a==='wrong')answer(false)
  else if(a==='giveup'||a==='reveal')reveal()
+ else if(a==='video-alt'){const v=byId(state.active?.id)?.video,frame=$('quote-player');if(v?.alternativeEmbed&&frame){const alt=frame.dataset.alt!=='1';frame.src=(alt?v.alternativeEmbed:v.embed)+'?autoplay=1&rel=0';frame.dataset.alt=alt?'1':'0';b.textContent=alt?'Основной плеер':v.alternativeLabel}}
  else if(a==='board')returnBoard()
  else if(a==='finish')finish()
  else if(a==='back-final'){$('victory').pause();state.screen='board';render()}

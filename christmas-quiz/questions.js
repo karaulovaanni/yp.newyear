@@ -442,7 +442,10 @@ const ROUNDS = [
           "answerImages": [],
           "video": {
             "embed": "https://www.youtube-nocookie.com/embed/qGNHW2SIDvA",
-            "url": "https://www.youtube.com/watch?v=qGNHW2SIDvA"
+            "url": "https://www.youtube.com/watch?v=qGNHW2SIDvA",
+            "alternativeEmbed": "https://rutube.ru/play/embed/42e81b51d1399098799ac2352b91a9f1/",
+            "alternativeUrl": "https://m.ok.ru/video/157973917298069-1",
+            "alternativeLabel": "Ролик на RUTUBE"
           }
         },
         {
@@ -453,8 +456,11 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "embed": "https://www.youtube-nocookie.com/embed/QHr8teJ5iLU",
-            "url": "https://www.youtube.com/watch?v=QHr8teJ5iLU"
+            "embed": "https://www.youtube-nocookie.com/embed/ehg6NceYFnE",
+            "url": "https://ok.ru/video/11228808561",
+            "alternativeEmbed": "https://ok.ru/videoembed/82021452511",
+            "alternativeUrl": "https://ok.ru/video/82021452511",
+            "alternativeLabel": "Ролик Культура.РФ на OK"
           }
         },
         {
@@ -465,8 +471,11 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "embed": "https://www.youtube-nocookie.com/embed/yhKSVd4xRpk",
-            "url": "https://ok.ru/video/2274813086269"
+            "embed": "https://ok.ru/videoembed/2274813086269",
+            "url": "https://ok.ru/video/2274813086269",
+            "alternativeEmbed": "https://www.youtube-nocookie.com/embed/yhKSVd4xRpk",
+            "alternativeUrl": "https://www.youtube.com/watch?v=yhKSVd4xRpk",
+            "alternativeLabel": "Ролик на YouTube"
           }
         },
         {
