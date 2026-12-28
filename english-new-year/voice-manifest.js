@@ -1,0 +1,23 @@
+window.QuestVoiceFiles = {
+  "intro-frost": "audio/voice/intro-frost.mp3",
+  "frost-location-0": "audio/voice/frost-location-0.mp3",
+  "frost-reward-0": "audio/voice/frost-reward-0.mp3",
+  "frost-reward-1": "audio/voice/frost-reward-1.mp3",
+  "frost-reward-2": "audio/voice/frost-reward-2.mp3",
+  "frost-reward-3": "audio/voice/frost-reward-3.mp3",
+  "frost-reward-4": "audio/voice/frost-reward-4.mp3",
+  "frost-reward-5": "audio/voice/frost-reward-5.mp3",
+  "frost-twist-0": "audio/voice/frost-twist-0.mp3",
+  "frost-twist-1": "audio/voice/frost-twist-1.mp3",
+  "frost-twist-2": "audio/voice/frost-twist-2.mp3",
+  "frost-activate": "audio/voice/frost-activate.mp3",
+  "frost-thanks": "audio/voice/frost-thanks.mp3",
+  "frost-final-ready": "audio/voice/frost-final-ready.mp3",
+  "frost-final-done": "audio/voice/frost-final-done.mp3",
+  "intro-snow": "../english-new-year/audio/intro-holly.mp3",
+  "frost-location-1": "../english-new-year/audio/location-1.mp3",
+  "frost-location-2": "../english-new-year/audio/location-2.mp3",
+  "frost-location-3": "../english-new-year/audio/location-3.mp3",
+  "frost-location-4": "../english-new-year/audio/location-4.mp3",
+  "frost-location-5": "../english-new-year/audio/location-5.mp3"
+};

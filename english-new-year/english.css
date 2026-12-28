@@ -1,0 +1,24 @@
+
+/* Only new English lesson content and character sprites; original theme is inherited. */
+.art-frost{background-image:url('art/santa.webp')!important;background-size:cover!important;background-position:center 10%!important}
+.art-snow{background-image:url('art/holly.webp')!important;background-size:cover!important;background-position:center 10%!important}
+.en-big{display:block;font-size:clamp(2rem,4vw,3rem);margin:.35em 0;letter-spacing:.18em;text-align:center}
+.en-scene{display:block;font-size:clamp(2.4rem,5vw,4rem);line-height:1;text-align:center;padding:8px;margin:.25em auto}
+.en-scene small{font-size:.9rem;display:block}
+.en-scene.tree-star{line-height:.7;padding:15px 0}
+.en-basket{font-size:2.8rem;line-height:1.2;text-align:center;border:3px solid #c9a66d;background:#7d653c60;border-radius:8px 8px 30px 30px;width:110px;margin:12px auto}
+.en-vocab{max-width:950px;margin:auto;width:100%;padding:14px 0 42px}
+.en-vocab-panel{border:1px solid #e8c486a0;border-radius:24px;padding:clamp(16px,3vw,30px);background:linear-gradient(145deg,#172e47f5,#081a2ff5);box-shadow:0 20px 55px #0009}
+.en-vocab-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.en-vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;margin:12px 0 24px}
+.en-vocab-card{min-height:145px;border:1px solid #e8c48670;border-radius:18px;background:#102b42;color:#fff4d8;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;gap:7px;text-align:center;min-width:0}
+button.en-vocab-card:hover,button.en-vocab-card:focus-visible,button.en-vocab-card.selected{background:#28465c;border-color:#ffe0a2;outline:2px solid #eac57b}
+.en-word-icon{font-size:clamp(2.6rem,6vw,4rem);line-height:1.1}.en-vocab-card b{font-size:1.15rem}.en-vocab-card small,.en-listen{color:#c0d0e5;font-size:.82rem}
+.memory-grid .en-vocab-card,.hunt-grid .en-vocab-card{min-height:98px}.hunt-grid{grid-template-columns:repeat(6,1fr)}
+.vocab-actions{flex-wrap:wrap;gap:10px}.map-final{display:flex;gap:6px;flex-wrap:wrap}
+.world-stage .option{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.world-stage .question-dots{flex-wrap:wrap;max-width:50%}
+.world-stage .teacher-jump{display:flex;flex-wrap:wrap;gap:3px}
+.world-stage .teacher-jump button{min-width:30px}
+.world-stage .task .answer-caption{font-size:1rem}
+@media(max-width:600px){.en-vocab-grid{grid-template-columns:repeat(2,1fr)}.hunt-grid{grid-template-columns:repeat(4,1fr)}.en-vocab-card{min-height:100px}}
