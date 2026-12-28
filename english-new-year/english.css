@@ -22,3 +22,124 @@ button.en-vocab-card:hover,button.en-vocab-card:focus-visible,button.en-vocab-ca
 .world-stage .teacher-jump button{min-width:30px}
 .world-stage .task .answer-caption{font-size:1rem}
 @media(max-width:600px){.en-vocab-grid{grid-template-columns:repeat(2,1fr)}.hunt-grid{grid-template-columns:repeat(4,1fr)}.en-vocab-card{min-height:100px}}
+
+/* Illustrated vocabulary: all lesson props share the original winter storybook aesthetic. */
+.en-prop{--prop:100px;display:inline-block;width:var(--prop);height:var(--prop);flex:0 0 auto;vertical-align:middle;background-repeat:no-repeat;background-image:url('art/christmas-props.webp');background-size:400% 400%;filter:drop-shadow(0 3px 6px #0005);line-height:1}
+.prop-tree{background-position:0% 0%}
+.prop-star{background-position:33.333333333333336% 0%}
+.prop-bell{background-position:66.66666666666667% 0%}
+.prop-present{background-position:100% 0%}
+.prop-snowman{background-position:0% 33.333333333333336%}
+.prop-snowflake{background-position:33.333333333333336% 33.333333333333336%}
+.prop-stocking{background-position:66.66666666666667% 33.333333333333336%}
+.prop-reindeer{background-position:100% 33.333333333333336%}
+.prop-sleigh{background-position:0% 66.66666666666667%}
+.prop-lights{background-position:33.333333333333336% 66.66666666666667%}
+.prop-cane{background-position:66.66666666666667% 66.66666666666667%}
+.prop-gingerbread{background-position:100% 66.66666666666667%}
+.prop-pencil{background-position:0% 100%}
+.prop-book{background-position:33.333333333333336% 100%}
+.prop-ball{background-position:66.66666666666667% 100%}
+.prop-robot{background-position:100% 100%}
+.prop-chocolate{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:0% 0%}
+.prop-apple{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:50% 0%}
+.prop-milk{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:100% 0%}
+.prop-coat{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:0% 50%}
+.prop-chair{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:50% 50%}
+.prop-basket{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:100% 50%}
+.prop-red-present{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:0% 100%}
+.prop-blue-present{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:50% 100%}
+.prop-green-present{background-image:url('art/extra-props.webp');background-size:300% 300%;background-position:100% 100%}
+.prop-santa,.prop-elf{background-size:contain;background-position:center}
+.prop-santa{background-image:url('art/santa.webp')}.prop-elf{background-image:url('art/holly.webp')}
+.en-vocab{max-width:1180px;width:100%}
+.en-vocab-panel{padding:clamp(20px,3vw,34px)}
+.en-vocab-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.en-vocab-card{min-height:228px;justify-content:flex-start;padding:12px 8px;gap:7px}
+.en-word-icon{display:flex;align-items:center;justify-content:center;min-height:130px;line-height:1}
+.en-word-icon .en-prop{--prop:clamp(112px,12vw,165px)}
+.en-vocab-card b{font-size:clamp(1rem,1.8vw,1.45rem);line-height:1.15;text-align:center}
+.en-vocab-card small,.en-listen{font-size:clamp(.85rem,1.2vw,1rem)}
+.en-listen{margin-top:auto}
+.memory-grid,.hunt-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.memory-grid .en-vocab-card,.hunt-grid .en-vocab-card{min-height:132px;padding:8px;justify-content:center}
+.memory-grid .en-word-icon,.hunt-grid .en-word-icon{min-height:100px}
+.memory-grid .en-prop,.hunt-grid .en-prop{--prop:clamp(84px,9vw,132px)}
+/* Give the live lesson a larger readable work surface while preserving all scene art and effects. */
+.screen-task .world-stage .location-panel,
+.screen-location-intro .world-stage .location-panel,
+.screen-activation .world-stage .location-panel,
+.screen-reward .world-stage .location-panel{
+ padding:clamp(20px,3vw,36px);border-radius:20px;max-width:none;min-width:0;
+}
+.screen-task .world-stage .location-panel{min-height:clamp(260px,34svh,360px);max-height:calc(100svh - 150px);overflow:auto;scrollbar-width:thin}
+.screen-task .world-stage .surface-content{display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.screen-task .world-stage .single-task .task .prompt{font-size:clamp(1.43rem,2.4vw,2.05rem);line-height:1.3;margin:10px 0 16px}
+.screen-task .world-stage .task-top .panel-label{font-size:1rem}
+.screen-task .world-stage .surface-name{font-size:clamp(.85rem,1.25vw,1.05rem)}
+.screen-task .world-stage .single-task .taskrow{display:flex;flex-direction:column;align-items:stretch;gap:17px}
+.screen-task .world-stage .single-task .options{width:100%;display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+.screen-task .world-stage .single-task .option,.screen-task .world-stage .single-task .wagon{font-size:clamp(1.15rem,1.85vw,1.6rem);padding:13px 20px;min-height:56px}
+.screen-task .world-stage .single-task .check{align-self:flex-end;margin-left:0;min-height:48px;font-size:1.15rem;padding:10px 24px}
+.screen-task .world-stage .task-nav button{min-height:42px;font-size:1rem;padding:8px 13px}
+.screen-task .world-stage .task .feedback{font-size:1.05rem;margin-top:12px}
+.screen-task .world-stage .task .answer-caption{font-size:1.15rem;line-height:1.5}
+.screen-task .world-stage .teacher-answer{font-size:1.15rem;line-height:1.4}
+.screen-task .world-stage .single-task .en-image-option{display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-height:108px;padding:6px 12px;flex:0 1 auto;min-width:110px;text-align:center;flex-wrap:wrap}
+.screen-task .world-stage .en-image-option .en-prop{--prop:clamp(80px,8vw,108px)}
+.screen-task .world-stage .en-visual-task .options{justify-content:center}
+.en-pic-row,.en-big{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:6px auto;letter-spacing:normal}
+.en-pic-row .en-prop,.en-big .en-prop{--prop:clamp(90px,9vw,138px)}
+.en-picture-scene{position:relative;display:flex;align-items:center;justify-content:center;margin:8px auto;width:190px;height:176px;max-width:100%;isolation:isolate}
+.en-picture-scene .en-prop{--prop:150px;position:absolute;filter:drop-shadow(0 3px 4px #0006)}
+.en-scene-star-tree .prop-tree{bottom:0;left:15px;--prop:165px}
+.en-scene-star-tree .prop-star{top:0;left:68px;--prop:54px}
+.en-scene-present-tree .prop-tree{left:16px;bottom:10px;--prop:176px}
+.en-scene-present-tree .prop-present{left:96px;bottom:0;--prop:68px;z-index:2}
+.en-scene-bell-basket .prop-basket{bottom:0;left:8px;--prop:174px}
+.en-scene-bell-basket .prop-bell{left:58px;bottom:53px;--prop:76px;z-index:2}
+.en-scene-stocking-chair .prop-chair{bottom:0;left:12px;--prop:168px}
+.en-scene-stocking-chair .prop-stocking{left:77px;bottom:34px;--prop:69px;transform:rotate(-23deg)}
+.en-scene-stack{position:relative;display:flex;flex-direction:column;height:auto;width:auto;gap:0;min-width:110px}
+.en-scene-stack .en-prop{position:relative;--prop:90px}
+.en-image-option .en-scene-stack .en-prop{--prop:75px}
+.en-scene-final-picture{width:min(100%,560px);height:220px;border-radius:14px;background:linear-gradient(180deg,#13344e65,#1d3d4d69 70%,#deebf19c);border:1px solid #d5c6a755}
+.en-scene-final-picture .prop-santa{--prop:174px;left:1%;bottom:4%}
+.en-scene-final-picture .prop-sleigh{--prop:151px;left:24%;bottom:1%}
+.en-scene-final-picture .prop-reindeer{--prop:160px;left:46%;bottom:2%}
+.en-scene-final-picture .prop-tree{--prop:165px;right:0;bottom:25%}
+.en-scene-final-picture .prop-star{--prop:50px;right:57px;top:3px}
+.en-scene-final-picture .prop-present{--prop:68px;right:22px;bottom:2%}
+.teacher-answer .en-prop{--prop:56px}.teacher-answer .en-picture-scene{height:122px}
+@media(min-width:851px){
+ .screen-task .world-stage .location-panel{width:100%;grid-column:2/12;justify-self:center;max-width:1180px}
+ .screen-task .stage-safe .location-panel{grid-row:1;grid-column:5/13;align-self:center;max-width:950px;margin:0}
+ .screen-task .stage-clock .location-panel,.screen-task .stage-sleigh .location-panel{grid-row:1;grid-column:1/9;align-self:center;max-width:950px;margin:0}
+ .screen-task .stage-train .location-panel,.screen-task .stage-woods .location-panel,.screen-task .stage-polar .location-panel{grid-row:2;grid-column:1/13;max-width:1200px;align-self:end}
+ .screen-task .stage-train .location-layout,.screen-task .stage-woods .location-layout,.screen-task .stage-polar .location-layout{grid-template-rows:minmax(65px,1fr) auto}
+ .screen-location-intro .stage-safe .location-panel,.screen-activation .stage-safe .location-panel,.screen-reward .stage-safe .location-panel{grid-column:5/13;max-width:950px}
+ .screen-location-intro .stage-clock .location-panel,.screen-location-intro .stage-sleigh .location-panel,.screen-activation .stage-clock .location-panel,.screen-activation .stage-sleigh .location-panel,.screen-reward .stage-clock .location-panel,.screen-reward .stage-sleigh .location-panel{grid-column:1/9;max-width:950px}
+ .screen-location-intro .stage-woods .location-panel,.screen-location-intro .stage-train .location-panel,.screen-location-intro .stage-polar .location-panel,.screen-reward .stage-woods .location-panel,.screen-reward .stage-train .location-panel,.screen-reward .stage-polar .location-panel{grid-column:1/13;max-width:1180px}
+}
+@media(max-width:850px){
+ .en-vocab-grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+ .memory-grid,.hunt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .en-vocab-card{min-height:170px}.en-word-icon{min-height:108px}
+ .screen-task .world-stage .location-panel{max-height:none;min-height:270px;overflow:visible}
+ .screen-task .world-stage .location-panel,.screen-location-intro .world-stage .location-panel,.screen-activation .world-stage .location-panel,.screen-reward .world-stage .location-panel{padding:18px}
+ .screen-task .world-stage .single-task .en-image-option{min-width:84px;min-height:84px;padding:5px 8px}
+ .screen-task .world-stage .en-image-option .en-prop{--prop:76px}
+ .en-scene-final-picture{height:165px}
+ .en-scene-final-picture .prop-santa,.en-scene-final-picture .prop-sleigh,.en-scene-final-picture .prop-reindeer,.en-scene-final-picture .prop-tree{--prop:110px}
+ .en-scene-final-picture .prop-star{--prop:36px;right:37px}.en-scene-final-picture .prop-present{--prop:48px}
+}
+@media(max-width:560px){
+ .en-vocab-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .memory-grid,.hunt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .screen-task .world-stage .single-task .task .prompt{font-size:1.35rem}
+ .screen-task .world-stage .single-task .option,.screen-task .world-stage .single-task .wagon{font-size:1.1rem;min-height:45px;padding:10px 12px}
+ .screen-task .world-stage .single-task .en-image-option{font-size:1rem;padding:4px;min-height:74px}
+ .screen-task .world-stage .en-image-option .en-prop{--prop:68px}
+ .en-pic-row .en-prop,.en-big .en-prop{--prop:85px}
+ .en-vocab-card{min-height:155px}
+}
