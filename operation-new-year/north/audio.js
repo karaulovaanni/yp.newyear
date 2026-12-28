@@ -2,7 +2,7 @@
    Deck the Hall, Welsh Melodies with Welsh and English Poetry vol.2 (1862).
    New instrumental rendering, not commercial recordings. */
 const AudioFX=(()=>{
-let ctx,started=false,player=null,timer=null,scene=-1,vol={music:.17,fx:.42};
+let ctx,started=false,player=null,timer=null,scene=-1,quiet=false,vol={music:.17,fx:.42};
 try{Object.assign(vol,JSON.parse(localStorage.getItem('north-audio-v1')||'{}'))}catch{}
 const save=()=>localStorage.setItem('north-audio-v1',JSON.stringify(vol));
 function init(){ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume().catch(()=>{});started=true}
@@ -14,11 +14,11 @@ const jingle=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[
 const deck=[[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2],[67,1.5],[65,.5],[64,1],[62,1],[60,1],[62,1],[64,1],[60,1],[62,.5],[64,.5],[65,.5],[62,.5],[64,1.5],[62,.5],[60,1],[59,1],[60,2]];
 let notes=[];
 function stopNotes(){clearTimeout(timer);timer=null;for(const o of notes){try{o.stop()}catch{}}notes=[]}
-function bell(n,t,d){const o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=midi(n);o.type='sine';a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0001,vol.music*.18),t+.025);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(ctx.destination);o.start(t);o.stop(t+d+.02);notes.push(o)}
+function bell(n,t,d){const o=ctx.createOscillator(),a=ctx.createGain();o.frequency.value=midi(n);o.type='sine';a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(Math.max(.0001,vol.music*(quiet?.085:.18)),t+.025);a.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(a).connect(ctx.destination);o.start(t);o.stop(t+d+.02);notes.push(o)}
 function carol(seq,beat){if(!started||!vol.music||document.hidden)return;let t=ctx.currentTime+.05;for(const [n,d] of seq){bell(n,t,Math.min(.6,d*beat+.07));t+=d*beat}timer=setTimeout(()=>{notes=[];carol(seq,beat)},(t-ctx.currentTime+.75)*1000)}
 function stop(){stopNotes();if(player){player.pause();player=null}}
-function play(i){scene=i;if(!started)return;stop();if(!vol.music||document.hidden)return;if(i===0||i===8){carol(jingle,.35);return}if(i===5){carol(deck,.4);return}const file=[null,'../audio/music/holiday-1.mp3','../audio/music/holiday-2.mp3','atmosphere.mp3','atmosphere.mp3',null,'../audio/music/holiday-3.mp3','atmosphere.mp3'][i]||'atmosphere.mp3';player=new Audio(file);player.loop=true;player.volume=0;const a=player;a.play().then(()=>{let n=0;const f=setInterval(()=>{if(player!==a){clearInterval(f);return}a.volume=vol.music*Math.min(1,++n/15);if(n>=15)clearInterval(f)},45)}).catch(()=>{})}
-function change(k,v){vol[k]=Number(v);save();if(k==='music'){if(player)player.volume=vol.music;else play(scene)}}
+function play(i){scene=i;if(!started)return;stop();if(!vol.music||document.hidden)return;if(i===0||i===8){carol(jingle,.35);return}if(i===5){carol(deck,.4);return}const file=[null,'../audio/music/holiday-1.mp3','../audio/music/holiday-2.mp3','atmosphere.mp3','atmosphere.mp3',null,'../audio/music/holiday-3.mp3','atmosphere.mp3'][i]||'atmosphere.mp3';player=new Audio(file);player.loop=true;player.volume=0;const a=player;a.play().then(()=>{let n=0;const f=setInterval(()=>{if(player!==a){clearInterval(f);return}a.volume=vol.music*(quiet?.45:1)*Math.min(1,++n/15);if(n>=15)clearInterval(f)},45)}).catch(()=>{})}
+function change(k,v){vol[k]=Number(v);save();if(k==='music'){if(player)player.volume=vol.music*(quiet?.45:1);else play(scene)}}
 document.addEventListener('visibilitychange',()=>document.hidden?stop():play(scene));window.addEventListener('pagehide',stop);
-return {fx,play,change,vol,unlock(i){if(!started){init();play(i)}},get started(){return started}};
+return {fx,play,change,vol,duck(v){quiet=!!v;if(player)player.volume=vol.music*(quiet?.45:1)},unlock(i){if(!started){init();play(i)}},get started(){return started}};
 })();
