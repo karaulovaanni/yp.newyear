@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id), KEY='north-v3-student', audioScenes=[0,1,3,4,6,7,8], pins=[[16,83],[13,28],[39,43],[64,78],[82,43],[87,14],[62,10]];
+const $=id=>document.getElementById(id), KEY='north-v3-student', audioScenes=[0,1,3,5,6,7,8], pins=[[16,83],[13,28],[39,43],[64,78],[82,43],[87,14],[62,10]];
 const fresh=()=>({scene:0,phase:'story',indices:Array(7).fill(0),cleared:[],bag:[],used:[],hq:[],journal:[],hidden:false,finished:false,unread:0});
 function readState(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.indices?.length===7)return {...fresh(),...x}}catch{}return fresh()}
 let student=readState(), state=student, teacher=false, shown=-1, timer=0, toastTimer=0, voice=null, voiceVol=.75, aimValue=0;
@@ -20,10 +20,10 @@ function go(i){if(!unlocked(i))return;clearTimeout(timer);voiceStop();closeModal
  if(i===6){state.finished=true;state.phase='final';}else if(state.cleared.includes(i)){state.phase=i===5?'signal':'outro'}else if(i===0){state.phase=state.hq.length?'equip':'story'}else if(count()>=scene().tasks.length){state.phase=i===5?'signal':'outro'}else{state.phase=count()>0?'task':'story'}
  if(i===6&&!state.cleared.includes(6)){state.cleared.push(6);note('Миссия выполнена',scene().story);save();fx('final');}
  save();showScene();music(i);if(i===6){animateFinal();voicePlay('final')}}
-function showScene(){const s=scene();$('locationName').textContent=s.title;if(shown!==state.scene){shown=state.scene;$('backdrop').style.backgroundImage='url("'+s.art+'")';$('character').classList.toggle('show',s.id==='hq');$('worldProps').replaceChildren();buildWorld();}badges();renderPanel();updateWorld();}
+function showScene(){const s=scene();$('locationName').textContent=s.title;if(shown!==state.scene){shown=state.scene;$('world').dataset.scene=s.id;$('backdrop').style.backgroundImage='url("'+s.art+'")';$('character').classList.toggle('show',s.id==='hq');$('worldProps').replaceChildren();buildWorld();}badges();renderPanel();updateWorld();}
 function buildWorld(){const p=$('worldProps'),i=state.scene;
  if(i===0)p.innerHTML='<button class="chocolate" title="Горячий шоколад">Горячий шоколад</button>';
- if(i===1){p.innerHTML=[[28,26],[44,43],[57,51]].map(([x,y])=>'<div class="lantern-glow" style="left:'+x+'%;top:'+y+'%"></div>').join('')+'<button class="egg" aria-label="Странное золотое свечение">✦</button>';p.querySelector('.egg').onclick=openSecret;}
+ if(i===1){p.innerHTML=[[28,17],[45.5,39],[57,48],[65,51]].map(([x,y])=>'<div class="lantern-glow" style="left:'+x+'%;top:'+y+'%"></div>').join('')+'<button class="egg" aria-label="Странное золотое свечение">✦</button>';p.querySelector('.egg').onclick=openSecret;}
  if(i===2)p.innerHTML='<div class="bridge-overlay">'+Array.from({length:4},()=>'<div class="bridge-section"></div>').join('')+'</div>';
  if(i===3)p.innerHTML='<div class="safe-model"><img id="safeImage" src="../art/world-safe.webp" alt="Ледяной сейф"><div class="frost"></div><div class="safe-code"><span>–</span><span>–</span><span>–</span></div></div><div class="dark-cave"></div>';
  if(i===4)p.innerHTML='<svg class="beam-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-label="Система зеркал"><g id="beamLines"></g><g>'+[[220,360],[450,290],[680,320],[854,230]].map(([x,y],j)=>'<ellipse class="mirror-disc" id="mirror'+j+'" cx="'+x+'" cy="'+y+'" rx="13" ry="36" transform="rotate(-20 '+x+' '+y+')"/>').join('')+'</g></svg>';
@@ -34,7 +34,7 @@ function buildWorld(){const p=$('worldProps'),i=state.scene;
 }
 function drawBeam(){const g=$('beamLines');if(!g)return;const points=[[60,396],[220,360],[450,290],[680,320],[854,230]],n=count(),lines=[];for(let j=0;j<=Math.min(n,3);j++){if(j===0&&!state.used.includes('lens'))break;const a=points[j],b=points[j+1];if(!b)break;if(j>n)break;let end=b;if(j===n&&n<3){if(state.phase==='aim'){const a2=points[j+1],b2=points[j+2],ang=(aimValue-Number(task().answer))*Math.PI/180,dx=b2[0]-a2[0],dy=b2[1]-a2[1];lines.push([a2,[a2[0]+dx*Math.cos(ang)-dy*Math.sin(ang),a2[1]+dx*Math.sin(ang)+dy*Math.cos(ang)]]);} }lines.push([a,end]);}
  g.innerHTML=lines.map(([a,b])=>'<path class="beam-halo" d="M'+a.join(' ')+' L'+b.join(' ')+'"/><path class="beam-path" d="M'+a.join(' ')+' L'+b.join(' ')+'"/>').join('');for(let j=0;j<4;j++)$('mirror'+j)?.classList.toggle('on',j<=n&&state.used.includes('lens'));}
-function updateWorld(){let i=state.scene,n=count(),p=$('worldProps');if(i===1){p.querySelectorAll('.lantern-glow').forEach((x,j)=>x.classList.toggle('lit',n>=[1,3,5][j]));$('backdrop').style.backgroundImage='url("'+(n>=7?'../art/woods.webp':scene().art)+'")';p.querySelector('.egg').hidden=state.hidden;}
+function updateWorld(){let i=state.scene,n=count(),p=$('worldProps');if(i===1){p.querySelectorAll('.lantern-glow').forEach((x,j)=>x.classList.toggle('lit',n>=[1,3,5,7][j]));$('backdrop').style.backgroundImage='url("'+(n>=7?'../art/woods.webp':scene().art)+'")';p.querySelector('.egg').hidden=state.hidden;}
  if(i===2)p.querySelectorAll('.bridge-section').forEach((x,j)=>x.classList.toggle('on',j<n));
  if(i===3){p.querySelector('.dark-cave').classList.toggle('lit',state.used.includes('lantern'));p.querySelectorAll('.safe-code span').forEach((x,j)=>{x.textContent=j<n?[7,8,3][j]:'–';x.classList.toggle('active',j<n)});const img=$('safeImage');const src=n===3?'../art/safe-open.webp':'../art/world-safe.webp';if(img.getAttribute('src')!==src)img.src=src;}
  if(i===4)drawBeam();
