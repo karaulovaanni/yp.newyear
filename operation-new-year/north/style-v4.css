@@ -31,3 +31,5 @@ button{color:#e5ecee;background:#244454;border:1px solid #536e79}button:hover:no
 .hq-find img{height:94%;width:94%;object-fit:contain;filter:drop-shadow(0 3px 4px #000a)}
 .footprints{position:absolute;inset:0;pointer-events:none}.footprints i{position:absolute;display:block;width:2.1%;height:4.5%;background:#4f7383a0;border-radius:48% 45% 36% 45%;box-shadow:inset 1px 2px 3px #102f4266,1px 2px 1px #e4f0ef80;transform:rotate(38deg) scale(var(--s))}.footprints i:nth-child(even){transform:rotate(54deg) scale(var(--s))}.rock-find{left:52%;top:56%;width:26%;height:42%}
 .lens-pick{left:31%;top:47%;width:14%;height:28%;border:1px solid transparent;animation:none;filter:none;border-radius:20px}.lens-pick:hover,.lens-pick:focus-visible{border-color:#e4c27c88;box-shadow:0 0 18px #f2ce8166;outline:none}
+/* Clip without creating a scroll container: focus cannot shift the panoramic view. */
+.world{overflow:clip}.item-detail:empty{display:none}
