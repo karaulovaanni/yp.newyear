@@ -313,3 +313,45 @@ body[data-phase="task"] .world-stage .single-task .linewrap{padding-top:2px;padd
 body[data-phase="task"] .world-stage .single-task .task-nav,body[data-phase="task"] .world-stage .teacher-jump{margin-top:5px}
 body[data-phase="task"] .world-stage .single-task .feedback{margin-top:4px}
 }
+
+/* Five unpowered gems, hidden-object search, and the final star charge. */
+.hero-choice{cursor:pointer}.hero-choice:focus-within{outline:2px solid #f2d89b;outline-offset:3px}
+.map-final{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.crystal.dormant{opacity:1!important;filter:none!important;box-shadow:none!important;background:linear-gradient(135deg,#d4e0e6 0%,#8d9ba9 42%,#455564 75%,#9daebd 100%)!important;animation:none!important}
+.crystal.dormant i{background:linear-gradient(135deg,#e1e9ed88,#44576044)!important}
+body.snowmode .reward-crystal:has(.dormant){filter:none;animation:none}
+.dormant-flight{filter:none!important}
+.snow-search .location-layout,.snow-search .world-motes{display:none!important}
+.snow-search .forest-instruction{position:fixed;z-index:10;bottom:clamp(22px,6vh,60px);left:50%;transform:translateX(-50%);width:min(720px,92vw);text-align:center;background:#0a1c30d9;border:1px solid #bccfe84d;border-radius:20px;padding:12px 20px;box-shadow:0 12px 32px #0005;font-size:clamp(1rem,1.8vw,1.4rem)}
+.forest-instruction p{margin:0 0 4px;line-height:1.55}.forest-instruction .primary{margin-top:8px}
+.snow-search .hidden-crystal{position:fixed;left:71%;top:70%;z-index:7;display:block;width:52px;height:53px;padding:0!important;min-height:0!important;transform:translate(-50%,-50%) rotate(-12deg);background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer;overflow:visible}
+.snow-search .hidden-crystal .crystal{position:absolute;left:14px;top:3px;width:24px;height:33px;filter:brightness(.91)!important}
+.snow-search .hidden-crystal .snow-bank{position:absolute;left:3px;bottom:6px;width:48px;height:23px;background:linear-gradient(165deg,#c5d6e5,#a9c5df 50%,#8faac8);border-radius:70% 65% 48% 40%;opacity:.94}
+.snow-search .hidden-crystal:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.snow-search .hidden-crystal:hover,.snow-search .hidden-crystal:active{background:transparent!important;box-shadow:none!important}
+.snow-search .scene-plane .lantern-glow.lit{animation:lantern-awake .85s both}.snow-search .scene-plane .lantern-glow:nth-child(2){animation-delay:.22s}.snow-search .scene-plane .lantern-glow:nth-child(3){animation-delay:.45s}
+@keyframes lantern-awake{from{opacity:0}to{opacity:1}}
+body.snowmode[data-scene="garland"] .garland-bulb.lit{animation:garland-check 1.65s both}
+@keyframes garland-check{0%,100%{opacity:0}30%,65%{opacity:1}}
+.charge-display{position:fixed;top:25%;left:50%;transform:translateX(-50%);z-index:4;width:min(600px,85vw);text-align:center;pointer-events:none}
+.charge-star{font-size:clamp(52px,9vw,100px);color:#fff3b7;text-shadow:0 0 25px #ffe192,0 0 60px #ffc14c;animation:star-charge18 2.8s ease-in-out}
+.charge-crystals{display:flex;justify-content:center;gap:clamp(10px,4vw,36px);margin-top:10px}
+.charge-gem{position:relative;display:grid;place-items:center;min-width:40px;height:65px}
+.charge-gem .crystal{width:34px;height:49px;animation:gem-charge18 1.1s var(--delay) both!important}
+.charge-ray{position:absolute;width:3px;height:60px;bottom:52px;background:linear-gradient(transparent,#fff0a8);transform-origin:bottom;opacity:0;animation:ray-charge18 1.1s var(--delay) both}
+.charge-gem:nth-child(1) .charge-ray{transform:rotate(44deg)}.charge-gem:nth-child(2) .charge-ray{transform:rotate(25deg)}.charge-gem:nth-child(4) .charge-ray{transform:rotate(-25deg)}.charge-gem:nth-child(5) .charge-ray{transform:rotate(-44deg)}
+.charge-status{font-size:1.15rem;font-weight:700;color:white;text-shadow:0 2px 6px #000;margin-top:12px}
+.fully-charged .charge-gem .crystal{background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)!important;filter:drop-shadow(0 0 12px #a5eaff)!important}
+@keyframes gem-charge18{0%,35%{filter:none;background:linear-gradient(135deg,#becad5,#53677b)!important}100%{filter:drop-shadow(0 0 12px #a5eaff);background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)}}
+@keyframes ray-charge18{0%,100%{opacity:0}30%,75%{opacity:1}}
+@keyframes star-charge18{0%{opacity:.5;transform:scale(.7)}55%{opacity:1;transform:scale(1.15)}100%{transform:scale(1)}}
+.snow-charge .location-visual{visibility:hidden}.snow-charge .location-panel{position:relative;z-index:6}
+@media(max-width:850px){.charge-display{top:26%}.charge-gem .crystal{width:24px;height:36px}.charge-status{font-size:.95rem}.snow-search .hidden-crystal{left:72%;top:62%}}
+@media(prefers-reduced-motion:reduce){.charge-star,.charge-gem .crystal,.charge-ray,.snow-search .lantern-glow{animation:none!important}}
+
+.snow-charge .charge-gem{animation:charge-gem-glow18 1.15s var(--delay) both}
+@keyframes charge-gem-glow18{0%,30%{filter:none;transform:translateY(0)}70%{filter:drop-shadow(0 0 20px #c5f7ff);transform:translateY(-8px)}100%{filter:drop-shadow(0 0 9px #b4f2ff);transform:translateY(0)}}
+.snow-charge .charge-gem .crystal.dormant{animation:none!important}
+.snow-charge .charge-display.fully-charged .crystal.dormant{background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)!important;filter:drop-shadow(0 0 12px #a5eaff)!important}
+
+.snow-charge .charge-gem.energized .crystal.dormant{background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)!important;filter:drop-shadow(0 0 12px #a5eaff)!important}
