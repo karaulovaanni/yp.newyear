@@ -263,3 +263,39 @@ body[data-scene=safe][data-phase=reward] .landscape,body[data-scene=woods][data-
 body.immersive-stage .screen>section{animation:none}
 
 body.scene-loading{cursor:progress}
+
+/* Revision 15: uncluttered, generously sized exercise scene. */
+body[data-phase="task"] .snowfall,body[data-phase="task"] .scene-plane,body[data-phase="task"] .world-motes,body[data-phase="task"] .location-visual{display:none!important}
+body[data-phase="task"] .landscape{filter:brightness(.38) blur(4px)}
+body.immersive-stage[data-phase="task"] main.screen-task{height:auto;min-height:100svh;max-width:none;padding:12px 24px 24px;justify-content:center}
+body[data-phase="task"] .world-stage{min-height:calc(100svh - 36px);max-width:1450px}
+body[data-phase="task"] .world-stage .location-top{align-items:center;margin:0 0 8px;gap:12px}
+body[data-phase="task"] .world-stage .location-title h1{font-size:clamp(1.5rem,2.4vw,2.5rem)}
+body[data-phase="task"] .world-stage .location-layout{display:flex;align-items:center;justify-content:center;min-height:0;padding:0;flex:1}
+body[data-phase="task"] .world-stage .location-panel{width:min(1120px,100%);max-width:none;align-self:center;grid-column:auto;grid-row:auto;margin:0;padding:clamp(16px,2.5vw,36px);background:#10263bf5;border-color:#c4d2e466}
+body[data-phase="task"] .world-stage .surface-name{display:none}
+body[data-phase="task"] .world-stage .single-task .task .prompt{font-size:clamp(1.35rem,2.6vw,2.2rem);line-height:1.4;margin:8px 0 18px}
+body[data-phase="task"] .world-stage .single-task .taskrow{justify-content:center;gap:18px}
+body[data-phase="task"] .world-stage .single-task .check{margin-left:0;min-height:48px}
+body[data-phase="task"] .world-stage .single-task .task input{font-size:clamp(1.1rem,1.8vw,1.55rem)}
+body[data-phase="task"] .world-stage .single-task .task .math.big{font-size:clamp(1.6rem,2.8vw,2.5rem)}
+body[data-phase="task"] .world-stage .teacher-note{margin:0}
+body[data-phase="task"] .portal-return{display:none}
+.fraction-with-mult{position:relative;display:inline-flex!important;align-items:center;margin-right:2.5rem;margin-top:1.4rem}
+.fraction-with-mult .mulblock{position:absolute!important;left:calc(100% - 5px);top:-1.6rem;display:flex;align-items:center;gap:3px;margin:0!important;transform:none!important;white-space:nowrap}
+.fraction-with-mult .mulblock>span{display:inline-block;font-size:1.25rem;line-height:1;transform:none!important}
+.fraction-with-mult .mulblock input{width:3.1rem!important;min-width:0;padding:4px!important;text-align:center}
+.chain-equations{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 42px;width:100%;margin:8px 0}
+.chain-equations .mirror{flex:0 1 auto}
+.numberline{display:flex!important;position:relative!important;gap:0!important;align-items:stretch!important;isolation:isolate;padding:0 14px 0 0!important;min-height:92px;background:none!important;border:0!important}
+.numberline::before{content:''!important;position:absolute!important;top:44px!important;left:calc((100% - 14px)/var(--tick-count)/2)!important;right:4px!important;height:2px!important;width:auto!important;background:#f6e8c9!important;transform:none!important;border:0!important;z-index:0!important}
+.numberline::after{content:''!important;position:absolute!important;top:39px!important;right:4px!important;width:10px!important;height:10px!important;border-top:2px solid #f6e8c9!important;border-right:2px solid #f6e8c9!important;transform:rotate(45deg)!important;background:none!important}
+.numberline .tick{flex:1 1 0!important;min-width:0!important;height:90px!important;position:relative!important;display:block!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.numberline .tick .mark{position:absolute!important;left:50%!important;top:37px!important;transform:translateX(-50%)!important;width:2px!important;height:16px!important;background:#f6e8c9!important}
+.numberline .tick.integer .mark{top:32px!important;height:26px!important}
+.numberline .tick .label{position:absolute!important;left:50%!important;top:62px!important;transform:translateX(-50%)!important}
+.numberline .tick .point{position:absolute!important;top:8px!important;left:50%!important;transform:translateX(-50%)!important}
+.numberline button.tick:hover .mark,.numberline .tick.selected .mark{background:#ffbf5d!important;width:5px!important;box-shadow:0 0 10px #ffbf5d}
+.numberline .tick.selected::after{content:'';position:absolute;left:50%;top:39px;width:12px;height:12px;transform:translateX(-50%);border-radius:50%;background:#ffbf5d}
+@media(min-width:851px) and (max-height:800px){body[data-phase="task"] .world-stage .location-panel{padding:18px 26px}body[data-phase="task"] .world-stage .single-task .task .prompt{font-size:clamp(1.3rem,2.2vw,1.85rem);margin:5px 0 10px}body[data-phase="task"] .world-stage .world-controls button{padding:5px 8px}body[data-phase="task"] .world-stage .single-task .taskrow{gap:8px}body[data-phase="task"] .world-stage .common-equations{gap:8px}}
+@media(max-width:850px){body.immersive-stage[data-phase="task"] main.screen-task{padding:8px}body[data-phase="task"] .world-stage .location-panel{padding:14px}body[data-phase="task"] .world-stage .location-top{flex-wrap:wrap}body[data-phase="task"] .world-stage .single-task .task .prompt{font-size:1.25rem}.chain-equations{gap:18px}.numberline{min-width:300px}}

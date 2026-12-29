@@ -17,7 +17,7 @@ window.QuestVoiceFiles = {
   "snow-twist-1": "audio/voice/snow-twist-1.mp3",
   "frost-activate": "audio/voice/frost-activate.mp3",
   "frost-thanks": "audio/voice/frost-thanks.mp3",
-  "intro-snow": "audio/voice/intro-snow.mp3",
+  "intro-snow": "audio/voice/intro-snow-v15.mp3",
   "snow-location-0": "audio/voice/snow-location-0.mp3",
   "snow-reward-0": "audio/voice/snow-reward-0.mp3",
   "snow-location-1": "audio/voice/snow-location-1.mp3",
@@ -35,9 +35,9 @@ window.QuestVoiceFiles = {
   "snow-twist-2": "audio/voice/snow-twist-2.mp3",
   "snow-activate": "audio/voice/snow-activate.mp3",
   "snow-thanks": "audio/voice/snow-thanks.mp3",
-  "snow-final-ready": "audio/voice/snow-final-ready.mp3",
+  "snow-final-ready": "audio/voice/snow-final-ready-v15.mp3",
   "frost-final-ready": "audio/voice/frost-final-ready.mp3",
-  "snow-final-done": "audio/voice/snow-final-done.mp3",
+  "snow-final-done": "audio/voice/snow-final-done-v15.mp3",
   "frost-final-done": "audio/voice/frost-final-done.mp3",
   "choice": "audio/voice/choice.mp3"
 };
