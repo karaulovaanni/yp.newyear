@@ -355,3 +355,10 @@ body.snowmode[data-scene="garland"] .garland-bulb.lit{animation:garland-check 1.
 .snow-charge .charge-display.fully-charged .crystal.dormant{background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)!important;filter:drop-shadow(0 0 12px #a5eaff)!important}
 
 .snow-charge .charge-gem.energized .crystal.dormant{background:linear-gradient(135deg,#d5ffff,#73d8ff 55%,#308bda)!important;filter:drop-shadow(0 0 12px #a5eaff)!important}
+
+/* Faceted dormant gems, with a small naturally shaded snow cover. */
+.crystal.dormant{clip-path:polygon(50% 0,86% 22%,100% 52%,50% 100%,0 52%,14% 22%);background:linear-gradient(116deg,#b9c9d6 0%,#71899d 32%,#4a6379 33%,#99adbf 65%,#566d82 66%,#b5c5d1 100%)!important}
+.snow-charge .charge-gem.energized .crystal.dormant,.snow-charge .charge-display.fully-charged .crystal.dormant{background:linear-gradient(116deg,#e1ffff 0%,#75d9ff 32%,#3fb2e4 33%,#a7f2ff 65%,#308bda 66%,#d1ffff 100%)!important}
+.snow-search .hidden-crystal{left:82%;top:77%;transform:translate(-50%,-50%) rotate(-12deg)}
+.snow-search .hidden-crystal .snow-bank{left:7px;bottom:10px;width:38px;height:17px;background:linear-gradient(165deg,#b8cadb,#91aac6 60%,#6e89aa);border-radius:68% 48% 54% 37%;opacity:.84}
+@media(max-width:850px){.snow-search .hidden-crystal{left:72%;top:62%}}
