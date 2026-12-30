@@ -156,7 +156,8 @@ const ROUNDS = [
           "images": [
             "media/p61-0.webp"
           ],
-          "answerImages": []
+          "answerImages": [],
+          "audio": "media/vitas.mp3"
         },
         {
           "id": "r1c4q2",
@@ -166,7 +167,8 @@ const ROUNDS = [
           "images": [
             "media/p64-0.webp"
           ],
-          "answerImages": []
+          "answerImages": [],
+          "audio": "media/elochka.mp3"
         },
         {
           "id": "r1c4q3",
@@ -176,7 +178,8 @@ const ROUNDS = [
           "images": [
             "media/p68-0.webp"
           ],
-          "answerImages": []
+          "answerImages": [],
+          "audio": "media/vyuga.mp3"
         },
         {
           "id": "r1c4q4",
@@ -184,7 +187,8 @@ const ROUNDS = [
           "question": "Что за песня?\nКогда Новый год и старый год уйдут в прошлое\nПряча хрупкую снежинку в ладони, загадай желание\nС надеждой вглядись в синеву ночи и сожми свою руку.\nИ обо всем, о чем я мечтаю, я буду просить, угадывать и загадывать желание.:\nИ приближающийся новый год мгновенно превратит ваши мечты в реальность.\nЕсли пушистый снег не растает, он не растает и в вашей ладони.\nПока часы не пробьют двенадцать, пока часы не пробьют двенадцать",
           "answer": "песня про снежинку",
           "images": [],
-          "answerImages": []
+          "answerImages": [],
+          "audio": "media/snezhinka.mp3"
         },
         {
           "id": "r1c4q5",
@@ -194,7 +198,8 @@ const ROUNDS = [
           "images": [
             "media/p81-0.webp"
           ],
-          "answerImages": []
+          "answerImages": [],
+          "audio": "media/sneg.mp3"
         }
       ]
     },
@@ -441,11 +446,7 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "embed": "https://www.youtube-nocookie.com/embed/qGNHW2SIDvA",
-            "url": "https://www.youtube.com/watch?v=qGNHW2SIDvA",
-            "alternativeEmbed": "https://rutube.ru/play/embed/42e81b51d1399098799ac2352b91a9f1/",
-            "alternativeUrl": "https://m.ok.ru/video/157973917298069-1",
-            "alternativeLabel": "Ролик на RUTUBE"
+            "local": "media/ippolit.mp4"
           }
         },
         {
@@ -456,11 +457,7 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "embed": "https://www.youtube-nocookie.com/embed/ehg6NceYFnE",
-            "url": "https://ok.ru/video/11228808561",
-            "alternativeEmbed": "https://ok.ru/videoembed/82021452511",
-            "alternativeUrl": "https://ok.ru/video/82021452511",
-            "alternativeLabel": "Ролик Культура.РФ на OK"
+            "local": "media/karlson.mp4"
           }
         },
         {
@@ -471,11 +468,7 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "embed": "https://ok.ru/videoembed/2274813086269",
-            "url": "https://ok.ru/video/2274813086269",
-            "alternativeEmbed": "https://www.youtube-nocookie.com/embed/yhKSVd4xRpk",
-            "alternativeUrl": "https://www.youtube.com/watch?v=yhKSVd4xRpk",
-            "alternativeLabel": "Ролик на YouTube"
+            "local": "media/buzova.mp4"
           }
         },
         {
@@ -497,7 +490,7 @@ const ROUNDS = [
           "images": [],
           "answerImages": [],
           "video": {
-            "url": "https://t.me/s/formemas/8774"
+            "local": "media/shalyapin.mp4"
           }
         }
       ]

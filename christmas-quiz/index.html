@@ -1,8 +1,8 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8f252b"><title>Новогодняя своя игра</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="style.css?v=2"><script defer src="questions.js?v=2"></script><script defer src="app.js?v=2"></script></head><body>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#8f252b"><title>Новогодняя своя игра</title><link rel="icon" href="../favicon.svg"><link rel="stylesheet" href="style.css?v=3"><script defer src="questions.js?v=3"></script><script defer src="app.js?v=3"></script></head><body>
 <div class="stage">
 <header class="toolbar"><a class="back" href="../">‹ Коллекция</a><div class="brand">✦ <span>НОВОГОДНЯЯ СВОЯ ИГРА</span> ✦</div><div class="tools"><button id="sound" title="Звуковые эффекты" aria-label="Звуковые эффекты">♪</button><button id="full" title="Полноэкранный режим" aria-label="Полноэкранный режим">⛶</button><button id="settings" title="Настройки команд" aria-label="Настройки команд">⚙</button></div></header>
 <main id="main" aria-live="polite"></main>
-<footer id="scorebar" hidden><div id="teams" class="teams"></div><div class="foot-actions"><button class="plain" id="history">◷ История баллов</button><button class="plain" id="reset">↺ Новая игра</button></div></footer>
+<footer id="scorebar" hidden><div id="teams" class="teams"></div><div id="answerControls" class="answer-controls" hidden></div><div class="foot-actions"><button class="plain" id="history">◷ История баллов</button><button class="plain" id="reset">↺ Новая игра</button></div></footer>
 </div>
 <dialog id="panel"><div class="panel-top"><h2 id="panelTitle"></h2><button class="plain" id="close" aria-label="Закрыть">✕</button></div><div id="panelBody"></div></dialog>
 <div id="confetti" aria-hidden="true"></div><audio id="victory" src="media/victory.mp3" preload="auto"></audio>

@@ -2,10 +2,12 @@
 const $=id=>document.getElementById(id), KEY='retro-christmas-quiz-v1';
 const all=ROUNDS.flatMap((r,ri)=>r.flatMap(c=>c.questions.map(q=>({...q,round:ri,cat:c.name}))));
 const byId=id=>all.find(q=>q.id===id);
-const fresh=()=>({screen:'start',round:0,teams:[1,2,3].map(i=>({id:'t'+i,name:'Команда '+i,score:0})),next:4,played:[],history:[],active:null,selected:null,sound:true});
-let state=fresh(), audioCtx, flashId=null, lastScreen=null;
+const fresh=()=>({screen:'start',round:0,teams:[1,2,3].map(i=>({id:'t'+i,name:'Команда '+i,score:0})),next:4,played:[],history:[],active:null,selected:null,chooser:null,pending:{},sound:true});
+let state=fresh(), audioCtx, flashId=null, lastScreen=null, mediaTimer=null, mediaDelay=0;
 const nav=performance.getEntriesByType('navigation')[0];
 if(nav?.type==='reload'){try{const old=JSON.parse(sessionStorage.getItem(KEY));if(old?.teams?.length&&Array.isArray(old.played)&&Array.isArray(old.history))state=old}catch{}}
+state.pending??={};state.chooser??=null;
+if(state.active?.revealed&&state.active.winner===undefined){const win=state.active.attempts.find(a=>a.delta>0);state.active.winner=win?.team??null;if(win){state.chooser=win.team;state.selected=win.team}}
 function save(){try{sessionStorage.setItem(KEY,JSON.stringify(state))}catch{}}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const sign=n=>n>0?'+'+n:String(n);
@@ -22,6 +24,8 @@ function beep(kind){
  }catch{}
 }
 function render(){
+ $('main').classList.toggle('question-open',state.screen==='question');
+ if(state.screen!=='question')stopMedia();
  save();$('sound').setAttribute('aria-pressed',String(state.sound));$('sound').textContent=state.sound?'♪':'♪̸';$('sound').title=state.sound?'Выключить звуковые эффекты':'Включить звуковые эффекты';
  $('scorebar').hidden=state.screen==='start'||state.screen==='final';renderTeams();
  const screen=state.screen;
@@ -32,7 +36,17 @@ function render(){
  else renderBoard();
  if(lastScreen!==screen){window.scrollTo(0,0);lastScreen=screen}
 }
-function renderTeams(){$('teams').innerHTML=state.teams.map(t=>`<div class="team ${state.selected===t.id&&state.screen==='question'?'active':''} ${flashId===t.id?'flash':''}"><strong title="${esc(t.name)}">${esc(t.name)}</strong><b>${fmt(t.score)}</b></div>`).join('');flashId=null}
+function renderTeams(){
+ const inQuestion=state.screen==='question',a=state.active,board=state.screen==='board',selected=inQuestion?state.selected:state.chooser;
+ $('teams').innerHTML=state.teams.map(t=>{
+  const attempted=inQuestion&&!a.revealed&&!eligible(t),active=selected===t.id&&(board||inQuestion);
+  return `<button type="button" class="team ${active?'active':''} ${attempted?'attempted':''} ${flashId===t.id?'flash':''}" data-action="select" data-id="${t.id}" aria-pressed="${active}" ${(!board&&(!inQuestion||a.revealed))||attempted?'disabled':''} title="${esc(t.name)}"><strong>${esc(t.name)}</strong><b>${fmt(t.score)}</b>${attempted?'<small>Уже отвечала</small>':''}</button>`
+ }).join('');
+ const q=inQuestion?byId(a.id):null;
+ $('answerControls').innerHTML=inQuestion&&!a.revealed?`<span class="note">${state.selected?'Оцените ответ':state.teams.some(eligible)?'Выберите отвечающую команду':'Все команды ответили'}</span><button class="correct" data-action="correct" ${state.selected?'':'disabled'}>✓ Верно · +${q.value}</button><button class="wrong" data-action="wrong" ${state.selected?'':'disabled'}>✕ Неверно · −${q.value}</button>`:'';
+ $('answerControls').hidden=!inQuestion||a.revealed;
+ flashId=null
+}
 function renderStart(){$('main').innerHTML=`<section class="start"><div class="placard"><div class="stars">✦ ✧ ✦</div><div class="small">ПРАЗДНИЧНЫЙ ВЫПУСК</div><h1>Новогодняя<span>своя игра</span></h1><p>2 раунда · 50 вопросов · командная игра</p><button class="gold" data-action="start">Начать игру</button><div style="margin-top:20px"><button class="plain" data-action="settings" style="color:#f8deb0;border-color:#d6ad70">Настроить команды</button></div></div></section>`}
 const icons=['✦','↔','✦','♫','❄','✧','✷','✦','❝','✧'];
 function roundCount(i){return ROUNDS[i].flatMap(c=>c.questions).filter(q=>state.played.includes(q.id)).length}
@@ -41,15 +55,33 @@ function renderBoard(){
  $('main').innerHTML=`<section class="board"><div class="roundhead"><div><h1>${r===0?'Первый':'Второй'} раунд</h1><p>Выберите категорию и стоимость вопроса</p></div><div class="rounds">${[0,1].map(i=>`<button class="${i===r?'active':'plain'}" data-action="round" data-round="${i}">Раунд ${i+1}</button>`).join('')}</div></div><div class="grid">${ROUNDS[r].map((c,ci)=>`<div class="category"><b>${icons[r*5+ci]}</b><span>${esc(c.name)}</span></div>${c.questions.map(q=>{const done=state.played.includes(q.id);return `<button class="cell ${done?'played':''}" data-action="question" data-id="${q.id}" ${done?'disabled':''} aria-label="${esc(c.name)} — ${q.value}${done?', сыграно':''}">${done?'<span>✓</span>':q.value}</button>`}).join('')}`).join('')}</div><div class="board-bottom"><div class="progress"><div class="track"><i style="width:${count*4}%"></i></div>Сыграно ${count} из 25</div><button class="${total===50||count===25?'gold':'plain'}" data-action="${r===0?'next-round':'finish'}">${r===0?'Второй раунд →':'Завершить игру →'}</button></div></section>`;
 }
 function images(arr){return arr?.length?`<div class="pictures">${arr.map(src=>`<img src="${esc(src)}" alt="Изображение задания" loading="eager">`).join('')}</div>`:''}
-function video(q){const v=q.video;if(!v)return '';if(v.local)return `<video controls autoplay playsinline preload="auto" src="${esc(v.local)}" aria-label="Видео с ответом"></video>`;
-const player=v.embed?`<iframe id="quote-player" title="Видео с ответом" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen src="${esc(v.embed)}?autoplay=1&rel=0"></iframe>`:'';
-return `${player}<div class="video-links"><a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${v.embed?'Открыть источник ↗':'Найденный источник цитаты ↗'}</a>${v.alternativeEmbed?`<button class="plain" data-action="video-alt">${esc(v.alternativeLabel)}</button><a href="${esc(v.alternativeUrl)}" target="_blank" rel="noopener noreferrer">Другой источник ↗</a>`:''}</div>`}
-
+function media(q){
+ const file=q.video?.local||q.audio;
+ if(!file)return '';
+ const tag=q.video?.local?'video':'audio';
+ return `<div class="answer-media"><${tag} id="answerMedia" controls playsinline preload="auto" src="${esc(file)}" aria-label="Медиа с ответом"></${tag}><button class="plain" data-action="replay">↻ Повторить</button><small id="mediaStatus" aria-live="polite"></small></div>`;
+}
+function stopMedia(){
+ clearTimeout(mediaTimer);mediaTimer=null;mediaDelay=0;
+ const el=$('answerMedia');if(el){el.pause();try{el.currentTime=0}catch{}}
+}
+function playMedia(el){
+ if(!el)return;el.play().catch(()=>{if($('answerMedia')===el)$('mediaStatus').textContent='Нажмите ▶ для воспроизведения.'});
+}
 function eligible(t){return !state.active?.attempts.some(a=>a.team===t.id)}
 function renderQuestion(){
- const a=state.active,q=byId(a.id), closed=a.revealed, log=a.attempts.map(x=>`${esc(x.name)}: ${sign(x.delta)}`).join(' · ');
- if(!closed&&!state.teams.some(t=>t.id===state.selected&&eligible(t)))state.selected=state.teams.find(eligible)?.id??null;
- $('main').innerHTML=`<article class="question ${closed?'responded':''}"><header class="qhead"><span>${esc(q.cat)}</span><span class="value">${q.value} баллов</span></header><div class="qbody ${q.images.length?'has-images':''}"><p class="${q.question.length>230?'long':''}">${esc(q.question)}</p>${images(q.images)}</div>${closed?`<section class="answer"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><h2>${esc(q.answer)}</h2>${images(q.answerImages)}${video(q)}</section>`:`<div class="attempt"><span class="note">Отвечает:</span>${state.teams.map(t=>`<button data-action="select" data-id="${t.id}" class="${state.selected===t.id?'selected':''}" ${eligible(t)?'':'disabled'}>${esc(t.name)}</button>`).join('')}</div>`}<div class="control">${log?`<div class="attempt-log">${log}</div>`:''}${closed?'':`<button class="correct" data-action="correct" ${state.selected?'':'disabled'}>✓ Верно · +${q.value}</button><button class="wrong" data-action="wrong" ${state.selected?'':'disabled'}>✕ Неверно · −${q.value}</button><button class="plain" data-action="giveup">Сдаться</button><button class="plain" data-action="reveal">Показать ответ</button>`}<button class="gold right" data-action="board">На игровое поле →</button></div></article>`;
+ const a=state.active,q=byId(a.id),closed=a.revealed,log=a.attempts.map(x=>`${esc(x.name)}: ${sign(x.delta)}`).join(' · ');
+ if(!closed&&!state.teams.some(t=>t.id===state.selected&&eligible(t)))state.selected=null;
+ const old=$('main').querySelector('.question');
+ if(old?.dataset.questionId===q.id&&old.classList.contains('responded')&&closed)return;
+ const delay=mediaDelay;stopMedia();
+ $('main').innerHTML=`<article class="question ${closed?'responded':''}" data-question-id="${q.id}"><header class="qhead"><span>${esc(q.cat)}</span><div class="qhead-right"><span class="value">${q.value} баллов</span><button class="plain q-close" data-action="board" aria-label="Закрыть вопрос" title="Закрыть вопрос">×</button></div></header><div class="qbody ${q.images.length?'has-images':''}"><p class="${q.question.length>230?'long':''}">${esc(q.question)}</p>${images(q.images)}</div>${closed?`<section class="answer"><small>ПРАВИЛЬНЫЙ ОТВЕТ</small><h2>${esc(q.answer)}</h2>${images(q.answerImages)}${media(q)}</section>`:''}<div class="control">${log?`<div class="attempt-log">${log}</div>`:''}${closed?'':'<button class="plain" data-action="reveal">Показать ответ</button>'}</div></article>`;
+ const el=$('answerMedia');
+ if(el){
+  el.addEventListener('error',()=>{$('mediaStatus').textContent='Медиа не загрузилось. Текст ответа доступен выше.'});
+  el.addEventListener('play',()=>{clearTimeout(mediaTimer);mediaTimer=null;$('victory').pause();$('mediaStatus').textContent=''});
+  if(delay)mediaTimer=setTimeout(()=>{if($('answerMedia')===el)playMedia(el)},delay);else playMedia(el);
+ }
  save();
 }
 function renderRound2(){$('main').innerHTML=`<section class="start"><div class="placard"><div class="stars">✦ ✧ ✦</div><div class="small">НОВЫЕ КАТЕГОРИИ</div><h1>Второй<span>раунд</span></h1><p>Вопросы стоимостью от 600 до 1000 баллов</p><button class="gold" data-action="start2">Продолжить игру</button></div></section>`}
@@ -59,11 +91,19 @@ function confetti(){let e=$('confetti');e.innerHTML='';for(let i=0;i<110;i++){le
 function record(t,delta,label,questionId=null,kind='score',undoOf=null){
  const before=t.score;t.score+=delta;const h={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),team:t.id,name:t.name,delta,before,after:t.score,label,questionId,kind,undoOf,time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'})};state.history.push(h);flashId=t.id;return h
 }
-function reveal(){if(state.active&&!state.active.revealed){state.active.revealed=true;state.selected=null;render()}}
-function answer(correct){const a=state.active,q=byId(a.id),t=state.teams.find(x=>x.id===state.selected);if(a.revealed||!t||!eligible(t))return;const delta=q.value*(correct?1:-1),h=record(t,delta,q.cat+' · '+q.value,q.id,correct?'correct':'wrong');a.attempts.push({team:t.id,name:t.name,delta,entry:h.id});state.selected=null;if(correct){a.revealed=true;beep('correct')}render()}
-function returnBoard(){if(state.screen==='question'){const a=state.active;if(!a.revealed&&!confirm('Завершить вопрос и вернуться на поле без раскрытия ответа?'))return;if(!state.played.includes(a.id))state.played.push(a.id);state.active=null;state.selected=null; if(state.played.length===all.length){finish(true);return}state.screen='board';render()}}
+function reveal(){if(state.active&&!state.active.revealed){state.active.revealed=true;state.active.winner=null;state.selected=null;render()}}
+function answer(correct){const a=state.active,q=byId(a.id),t=state.teams.find(x=>x.id===state.selected);if(a.revealed||!t||!eligible(t))return;const delta=q.value*(correct?1:-1),h=record(t,delta,q.cat+' · '+q.value,q.id,correct?'correct':'wrong');a.attempts.push({team:t.id,name:t.name,delta,entry:h.id});state.selected=null;if(correct){a.revealed=true;a.winner=t.id;state.chooser=t.id;state.selected=t.id;beep('correct');mediaDelay=state.sound&&(q.video?.local||q.audio)?740:0}state.pending[a.id]=a.attempts;render()}
+function returnBoard(){
+ if(state.screen!=='question')return;
+ const a=state.active;stopMedia();
+ if(a.revealed){if(!state.played.includes(a.id))state.played.push(a.id);delete state.pending[a.id]}
+ else state.pending[a.id]=a.attempts;
+ state.active=null;state.selected=null;
+ if(state.played.length===all.length){finish(true);return}
+ state.screen='board';render()
+}
 function finish(force=false){if(!force&&state.played.length!==all.length&&!confirm('Остались несыгранные вопросы. Завершить игру сейчас?'))return;state.screen='final';render();beep('victory');confetti()}
-function reset(){if(!confirm('Начать новую игру? Команды, баллы, история и сыгранные вопросы будут сброшены.'))return;state=fresh();$('victory').pause();$('confetti').innerHTML='';closePanel();render()}
+function reset(){if(!confirm('Начать новую игру? Команды, баллы, история и сыгранные вопросы будут сброшены.'))return;stopMedia();state=fresh();$('victory').pause();$('confetti').innerHTML='';closePanel();render()}
 function openPanel(type){$('panelTitle').textContent=type==='history'?'История баллов':'Настройки команд';if(type==='history')renderHistory();else renderSettings();if(!$('panel').open)$('panel').showModal()}
 function closePanel(){if($('panel').open)$('panel').close()}
 function renderSettings(){
@@ -82,11 +122,12 @@ document.addEventListener('click',e=>{
  else if(a==='round'){state.round=+b.dataset.round;state.screen='board';render()}
  else if(a==='next-round'){if(roundCount(0)<25&&!confirm('Перейти ко второму раунду? К первому можно вернуться.'))return;state.round=1;state.screen='round2';render()}
  else if(a==='start2'){state.round=1;state.screen='board';render()}
- else if(a==='question'){if(state.played.includes(id))return;state.active={id,attempts:[],revealed:false};state.selected=state.teams[0]?.id;state.screen='question';beep('click');render()}
- else if(a==='select'){state.selected=id;render()}
+ else if(a==='question'){if(state.played.includes(id))return;state.active={id,attempts:state.pending[id]||[],revealed:false,winner:null};state.selected=null;state.screen='question';beep('click');render()}
+ else if(a==='select'){const t=state.teams.find(t=>t.id===id);if(!t)return;if(state.screen==='board')state.chooser=id;else if(state.screen==='question'&&!state.active.revealed&&eligible(t))state.selected=id;else return;render()}
  else if(a==='correct')answer(true)
  else if(a==='wrong')answer(false)
- else if(a==='giveup'||a==='reveal')reveal()
+ else if(a==='reveal')reveal()
+ else if(a==='replay'){const el=$('answerMedia');if(el){clearTimeout(mediaTimer);mediaTimer=null;el.currentTime=0;playMedia(el)}}
  else if(a==='video-alt'){const v=byId(state.active?.id)?.video,frame=$('quote-player');if(v?.alternativeEmbed&&frame){const alt=frame.dataset.alt!=='1';frame.src=(alt?v.alternativeEmbed:v.embed)+'?autoplay=1&rel=0';frame.dataset.alt=alt?'1':'0';b.textContent=alt?'Основной плеер':v.alternativeLabel}}
  else if(a==='board')returnBoard()
  else if(a==='finish')finish()
@@ -94,12 +135,15 @@ document.addEventListener('click',e=>{
  else if(a==='reset')reset()
  else if(a==='close-panel')closePanel()
  else if(a==='add'){let n=state.next++;state.teams.push({id:'t'+n,name:'Команда '+n,score:0});render();renderSettings()}
- else if(a==='remove'){let t=state.teams.find(t=>t.id===id);if(!t||state.teams.length<=1||!confirm('Удалить '+t.name+'?'))return;state.teams=state.teams.filter(x=>x.id!==id);render();renderSettings()}
+ else if(a==='remove'){let t=state.teams.find(t=>t.id===id);if(!t||state.teams.length<=1||!confirm('Удалить '+t.name+'?'))return;state.teams=state.teams.filter(x=>x.id!==id);if(state.chooser===id)state.chooser=null;if(state.selected===id)state.selected=null;render();renderSettings()}
  else if(a==='undo'){let h=state.history.find(x=>x.id===id);if(!h||!canUndo(h))return;let t=state.teams.find(x=>x.id===h.team);record(t,-h.delta,'Отмена: '+h.label,h.questionId,'undo',h.id);render();renderHistory()}
- else if(a==='restore'){if(confirm('Вернуть вопрос на поле? Баллы останутся прежними.')){state.played=state.played.filter(x=>x!==id);render();renderHistory()}}
+ else if(a==='restore'){if(confirm('Вернуть вопрос на поле? Баллы останутся прежними.')){state.played=state.played.filter(x=>x!==id);delete state.pending[id];render();renderHistory()}}
 });
 $('sound').onclick=()=>{state.sound=!state.sound;if(!state.sound)$('victory').pause();save();$('sound').setAttribute('aria-pressed',String(state.sound));$('sound').textContent=state.sound?'♪':'♪̸';$('sound').title=state.sound?'Выключить звуковые эффекты':'Включить звуковые эффекты'};
 $('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else document.documentElement.requestFullscreen?.().catch(()=>{})};
 $('settings').onclick=()=>openPanel('settings');$('history').onclick=()=>openPanel('history');$('reset').onclick=reset;$('close').onclick=closePanel;
+document.addEventListener('click',e=>{if(state.screen==='question'&&(e.target===$('main')||e.target===document.querySelector('.stage')||e.target===document.body)&&!$('panel').open)returnBoard()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.screen==='question'&&!$('panel').open&&!document.fullscreenElement)returnBoard()});
+window.addEventListener('pagehide',stopMedia);
 window.addEventListener('pageshow',e=>{if(e.persisted){state=fresh();render()}});
 render();
